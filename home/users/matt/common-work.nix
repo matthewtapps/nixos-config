@@ -133,9 +133,9 @@ in
 
   # Anything routed over the work VPN takes the nixos-hosts catalogue identity.
   # `ip route get` takes only an address, so resolve %h first. `git@` GitLab
-  # is on wg0 too and needs the default keys.
+  # is on the VPN too and needs the default keys.
   programs.ssh.settings.wireguard = {
-    header = "Match !user git exec \"ip route get $(getent ahostsv4 %h | awk 'NR==1{print $1}') 2>/dev/null | grep -q ' dev wg0 '\"";
+    header = "Match !user git exec \"ip route get $(getent ahostsv4 %h | awk 'NR==1{print $1}') 2>/dev/null | grep -qE ' dev (wg0|tailscale0) '\"";
     User = "matthewt";
     IdentityFile = "~/.ssh/wtk-box";
     IdentitiesOnly = true;
