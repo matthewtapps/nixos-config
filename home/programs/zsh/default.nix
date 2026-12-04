@@ -136,7 +136,7 @@
       LANG = "en_AU.UTF-8";
       MANPAGER = "nvim +Man!";
       FZF_DEFAULT_COMMAND = ''ag --hidden -g""'';
-      NH_NOM = "1";
+      NH_ROM = "1";
     };
 
     shellAliases = {
