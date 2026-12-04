@@ -15,3 +15,6 @@ tooltip = "Switch tailnet"
 
 [widget.tailnet.actions]
 left = "exec tailnet-switch"
+
+[plugin_settings."davemhammer/tailscale"]
+notify_on_peer_change = false
