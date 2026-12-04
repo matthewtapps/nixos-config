@@ -98,7 +98,7 @@ shadow = false
 reserve_space = true
 scale = 1.3
 
-start = ["control-center", "workspaces", "cpu", "cpu-temp", "ram", "audio-vis"]
+start = ["control-center", "workspaces", "processes", "audio-vis"]
 center = ["clock", "privacy"]
 
 # Each profile sets `end` in full; a list here would never reach a host.
@@ -121,17 +121,18 @@ occupied_color = "secondary"
 empty_color = "secondary"
 pill_scale = 0.85
 
-[widget.cpu]
-type = "sysmon"
-stat = "cpu_usage"
+[widget.processes]
+type = "tordex/processes:widget"
 
-[widget.cpu-temp]
-type = "sysmon"
-stat = "cpu_temp"
+[widget.recorder]
+type = "noctalia/screen_recorder:recorder"
 
-[widget.ram]
-type = "sysmon"
-stat = "ram_used"
+[widget.nix-updates]
+type = "dmopp/nixos-updates:updates"
+hide_when_up_to_date = true
+
+[widget.phone]
+type = "icefish/phone-connect:bar"
 
 [widget.audio-vis]
 type = "audio_visualizer"
@@ -199,6 +200,10 @@ type = "caffeine"
 
 [[control_center.shortcuts]]
 type = "nightlight"
+
+# The bar tile hides while idle, so this is where a recording starts by mouse.
+[[control_center.shortcuts]]
+type = "noctalia/screen_recorder:toggle"
 
 [control_center.calendar]
 show_events_card = true
@@ -314,12 +319,30 @@ enabled = false
 [desktop_widgets]
 enabled = false
 
+# Sources are path kinds written by default.nix, so there is nothing to update.
 [plugins]
-enabled = ["matt/latency-monitor", "matt/taildrop", "davemhammer/tailscale"]
-auto_update = false
+enabled = [
+  "matt/latency-monitor",
+  "matt/taildrop",
+  "davemhammer/tailscale",
+  "noctalia/bitwarden",
+  "noctalia/screen_recorder",
+  "icefish/phone-connect",
+  "tordex/processes",
+  "dmopp/nixos-updates",
+  "knyrps/nix-search",
+]
+auto_update = "none"
 
-# The vendored plugins carry their own panel defaults in plugin.toml; this one
-# is fetched, so its overrides live here.
 [plugin_settings."davemhammer/tailscale"]
 manager_placement = "attached"
 manager_position = "auto"
+
+[plugin_settings."noctalia/screen_recorder"]
+video_source = "region"
+directory = "~/recordings"
+hide_inactive = true
+
+[plugin_settings."dmopp/nixos-updates"]
+flake_dir = "/home/matt/nixos-config"
+check_flatpak = false

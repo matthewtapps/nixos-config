@@ -22,8 +22,6 @@
       lazygit
       lazydocker
       bash
-      rbw
-      pinentry-curses
       ssh-to-age
       sops
       wol

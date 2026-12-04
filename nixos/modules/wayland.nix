@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ ... }:
 {
   services.greetd.enable = true;
 
@@ -21,9 +21,11 @@
     };
     unitConfig = {
       After = [ "multi-user.target" ];
-
     };
   };
+
+  # KDE Connect's firewall range; the daemon itself runs as a user service.
+  programs.kdeconnect.enable = true;
 
   environment.sessionVariables = {
     NIXOS_OZONE_WL = "1";

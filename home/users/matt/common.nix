@@ -494,10 +494,10 @@
     ../../programs/claude-code.nix
     ../../programs/direnv.nix
     ../../programs/zathura.nix
-    ../../programs/luciole.nix
     ./theme.nix
     ../../programs/hypr/default.nix
     ../../programs/noctalia/default.nix
+    ../../programs/luciole.nix
     ../../programs/taildrop.nix
     ../../programs/notes.nix
     ../../programs/stylix.nix

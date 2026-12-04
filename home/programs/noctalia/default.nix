@@ -1,6 +1,7 @@
 {
   config,
   device,
+  inputs,
   lib,
   pkgs,
   ...
@@ -11,26 +12,47 @@ let
   ];
   profile = if builtins.elem device laptops then "laptop" else "desktop";
 
-  # auto_update is off and the shell never fetches this, so a plugin update
-  # happens only by bumping the rev here.
-  communityPlugins = pkgs.fetchFromGitHub {
-    owner = "noctalia-dev";
-    repo = "community-plugins";
-    rev = "0732cf41b484893691f6be172045d8b8d25009c1";
-    hash = "sha256-rKT7LCVKVMW9lxBNlWeh/eaQIsQuUxLLs5e5/oU73wM=";
+  # tordex/processes runs python3 scripts that import psutil, PIL and Gtk 3
+  # through GObject introspection, so the typelibs have to be on the wrapper.
+  processesPython = pkgs.symlinkJoin {
+    name = "noctalia-processes-python";
+    paths = [ (pkgs.python3.withPackages (ps: with ps; [ psutil pillow pygobject3 ])) ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      wrapProgram $out/bin/python3 --prefix GI_TYPELIB_PATH : ${
+        lib.makeSearchPath "lib/girepository-1.0" (
+          with pkgs;
+          [
+            glib.out
+            gobject-introspection
+            gtk3
+            gdk-pixbuf
+            pango.out
+            harfbuzz
+            atk
+            cairo
+          ]
+        )
+      }
+    '';
   };
 
-  # --replace-fail makes a rev bump that touches this block break the build;
-  # --replace would quietly put the bundled colour PNG back on the bar.
-  tailscalePlugin = pkgs.runCommand "noctalia-plugin-tailscale" { } ''
-    cp -r ${communityPlugins}/tailscale $out
-    chmod -R u+w $out
-    substituteInPlace $out/widget.luau \
-      --replace-fail ${lib.escapeShellArg "    ui.image({"} ${lib.escapeShellArg "    ui.glyph({"} \
-      --replace-fail ${lib.escapeShellArg "      path = running and ICON_ON or ICON_OFF,"} ${lib.escapeShellArg "      name = \"circles\","} \
-      --replace-fail ${lib.escapeShellArg "      width = 16,"} ${lib.escapeShellArg "      size = 16,"} \
-      --replace-fail ${lib.escapeShellArg "      fit = \"contain\","} ${lib.escapeShellArg "      color = running and \"on_surface\" or \"on_surface_variant\","}
-  '';
+  pluginSources = (pkgs.formats.toml { }).generate "30-plugins.toml" {
+    plugins.source = [
+      {
+        name = "official";
+        kind = "path";
+        location = "${inputs.noctalia-plugins}";
+        enabled = true;
+      }
+      {
+        name = "community";
+        kind = "path";
+        location = "${inputs.noctalia-community-plugins}";
+        enabled = true;
+      }
+    ];
+  };
 
   # Noctalia merges every *.toml directly in its config dir alphabetically, so
   # the numeric prefixes are the layering. Assembling them here lets one
@@ -39,6 +61,7 @@ let
     install -Dm444 ${./config/base.toml} $out/00-base.toml
     install -Dm444 ${./config/profiles/${profile}.toml} $out/10-${profile}.toml
     install -Dm444 ${./config/devices/${device}.toml} $out/20-${device}.toml
+    install -Dm444 ${pluginSources} $out/30-plugins.toml
     ${lib.getExe config.programs.noctalia.package} config validate $out
   '';
 in
@@ -46,6 +69,15 @@ in
   programs.noctalia = {
     enable = true;
     customPalettes.Everforest = ./palettes/everforest.json;
+    extraPackages = with pkgs; [
+      bitwarden-cli
+      gpu-screen-recorder
+      slurp
+      kdePackages.kdeconnect-kde
+      nix-search-tv
+      fzf
+      processesPython
+    ];
   };
 
   # davemhammer/tailscale shells out to xdg-open for the admin console.
@@ -55,6 +87,7 @@ in
     "noctalia/00-base.toml".source = "${configDir}/00-base.toml";
     "noctalia/10-${profile}.toml".source = "${configDir}/10-${profile}.toml";
     "noctalia/20-${device}.toml".source = "${configDir}/20-${device}.toml";
+    "noctalia/30-plugins.toml".source = "${configDir}/30-plugins.toml";
 
     # Referenced as an absolute path by [widget.control-center] custom_image.
     "noctalia/nixos.svg".source =
@@ -70,11 +103,6 @@ in
 
   home.file.".local/share/noctalia/plugins/taildrop" = {
     source = ./plugins/taildrop;
-    recursive = true;
-  };
-
-  home.file.".local/share/noctalia/plugins/tailscale" = {
-    source = tailscalePlugin;
     recursive = true;
   };
 }
