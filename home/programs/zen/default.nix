@@ -10,6 +10,17 @@ let
   zenRepo = "${config.home.homeDirectory}/nixos-config";
   activeRel = ".config/zen-reconcile/active";
   activeDir = "${config.home.homeDirectory}/${activeRel}";
+  py = pkgs.python3.withPackages (p: [
+    p.lz4
+    p.textual
+  ]);
+  spaceRouting = pkgs.runCommand "zen-space-routing.jsonlz4" { } ''
+    ${py}/bin/python3 - > $out <<'PY'
+    import json, lz4.block, sys
+    data = {"routes": [], "defaultRouteExternal": "most-recent-space"}
+    sys.stdout.buffer.write(b"mozLz40\0" + lz4.block.compress(json.dumps(data).encode()))
+    PY
+  '';
 in
 {
   imports = [ inputs.zen-browser.homeModules.beta ];
@@ -58,19 +69,18 @@ in
     '') (builtins.attrValues config.programs.zen-browser.profiles)
   );
 
-  home.file.${activeRel}.source = lib.fileset.toSource {
-    root = ./.;
-    fileset = lib.fileset.fileFilter (f: f.hasExt "json") ./.;
-  };
+  home.file = {
+    ${activeRel}.source = lib.fileset.toSource {
+      root = ./.;
+      fileset = lib.fileset.fileFilter (f: f.hasExt "json") ./.;
+    };
+  }
+  // lib.mapAttrs' (
+    _: p: lib.nameValuePair ".config/zen/${p.path}/zen-space-routing.jsonlz4" { source = spaceRouting; }
+  ) config.programs.zen-browser.profiles;
 
   home.packages = [
     (
-      let
-        py = pkgs.python3.withPackages (p: [
-          p.lz4
-          p.textual
-        ]);
-      in
       pkgs.runCommand "zen-tools" { } ''
         mkdir -p $out/bin $out/lib/zen-tools
         cp ${./zen_profile.py} $out/lib/zen-tools/zen_profile.py
