@@ -14,7 +14,6 @@ gpu_poll_seconds = 0
 
 [idle]
 behavior_order = ["lock", "screen-off", "battery-suspend"]
-pre_action_fade_seconds = 5.0
 
 [idle.behavior.lock]
 enabled = true
