@@ -8,7 +8,7 @@
     ../modules/stylix.nix
     ../modules/virtualization.nix
     ../modules/audio.nix
-    ../modules/thunar.nix
+    ../modules/luciole.nix
     ../modules/networkmanager.nix
     ../modules/steam.nix
     # ../modules/azure-vpn.nix
@@ -65,7 +65,6 @@
   environment = {
     systemPackages = with pkgs; [
       openssl
-      thunar
       bun
       gcc
       # The nixpkgs build would disagree with the activate binary this flake

@@ -10,7 +10,7 @@
     ../modules/virtualization.nix
     ../modules/nvidia.nix
     ../modules/audio.nix
-    ../modules/thunar.nix
+    ../modules/luciole.nix
     ../modules/networkmanager.nix
     ../modules/steam.nix
     ../modules/avahi.nix
@@ -67,7 +67,6 @@
   environment = {
     systemPackages = with pkgs; [
       openssl
-      thunar
       bun
       gcc
       # The nixpkgs build lags far enough behind that it lacks the concurrent

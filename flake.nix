@@ -37,6 +37,20 @@
 
     noctalia.url = "github:noctalia-dev/noctalia/cachix";
 
+    # Plugin repos have no flake.nix; Noctalia reads them as read-only path
+    # sources, so their revisions ride along with `nix flake update`.
+    noctalia-plugins = {
+      url = "github:noctalia-dev/official-plugins";
+      flake = false;
+    };
+    noctalia-community-plugins = {
+      url = "github:noctalia-dev/community-plugins";
+      flake = false;
+    };
+
+    luciole.url = "github:noctalia-dev/luciole";
+    luciole.inputs.nixpkgs.follows = "nixpkgs";
+
     rust-overlay = {
       url = "github:oxalica/rust-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -182,7 +196,10 @@
                     inherit inputs host;
                     device = host.device;
                   };
-                  sharedModules = [ inputs.noctalia.homeModules.default ];
+                  sharedModules = [
+                    inputs.noctalia.homeModules.default
+                    inputs.luciole.homeModules.default
+                  ];
                   users = builtins.mapAttrs (_: file: { imports = [ file ]; }) host.users;
                 };
               }

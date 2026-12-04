@@ -114,40 +114,8 @@ in
     Install.WantedBy = [ "default.target" ];
   };
 
-  # Managing this file makes it read-only, so Thunar's custom-actions dialog
-  # can no longer save. Edit actions here.
-  xdg.configFile."Thunar/uca.xml".text = ''
-    <?xml version="1.0" encoding="UTF-8"?>
-    <actions>
-    <action>
-    	<icon>utilities-terminal</icon>
-    	<name>Open Terminal Here</name>
-    	<submenu></submenu>
-    	<unique-id>1720478334460516-1</unique-id>
-    	<command>exo-open --working-directory %f --launch TerminalEmulator</command>
-    	<description>Example for a custom action</description>
-    	<range></range>
-    	<patterns>*</patterns>
-    	<startup-notify/>
-    	<directories/>
-    </action>
-    <action>
-    	<icon>document-send</icon>
-    	<name>Send via Taildrop</name>
-    	<submenu></submenu>
-    	<unique-id>1755400000000000-1</unique-id>
-    	<command>${taildrop-send}/bin/taildrop-send %F</command>
-    	<description>Send the selection to another Tailscale device</description>
-    	<range>*</range>
-    	<patterns>*</patterns>
-    	<startup-notify/>
-    	<directories/>
-    	<audio-files/>
-    	<image-files/>
-    	<other-files/>
-    	<text-files/>
-    	<video-files/>
-    </action>
-    </actions>
-  '';
+  # Luciole lists executables in this folder under the right-click Scripts
+  # menu and passes the selection as arguments.
+  home.file.".local/share/luciole/scripts/Send via Taildrop".source =
+    "${taildrop-send}/bin/taildrop-send";
 }

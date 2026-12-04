@@ -8,7 +8,7 @@
     ../modules/stylix.nix
     ../modules/wayland.nix
     ../modules/audio.nix
-    ../modules/thunar.nix
+    ../modules/luciole.nix
     ../modules/networkmanager.nix
     ../modules/home-server/dns.nix
     ../modules/home-server/homeassistant.nix
@@ -63,7 +63,6 @@
   environment = {
     systemPackages = with pkgs; [
       openssl
-      thunar
       bun
       gcc
       # Useful tools for monitoring

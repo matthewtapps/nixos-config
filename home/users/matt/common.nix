@@ -165,8 +165,8 @@
     wl-clipboard
     iproute2
     lm_sensors
-    # Upstream marks its desktop files NoDisplay, which hides imv from Thunar's
-    # Open With list and stops Thunar honouring it as the mime default.
+    # Upstream marks its desktop files NoDisplay, which hides imv from a file
+    # manager's Open With list and stops it honouring imv as the mime default.
     (imv.overrideAttrs (old: {
       postInstall = (old.postInstall or "") + ''
         sed -i '/^NoDisplay=/d' $out/share/applications/*.desktop
@@ -181,7 +181,6 @@
     obsidian
     signal-desktop
     spotify-player
-    thunar
     brightnessctl
     dart-sass
     fd
@@ -336,7 +335,7 @@
 
       associations.added = {
         # Directories
-        "inode/directory" = "thunar.desktop";
+        "inode/directory" = "dev.noctalia.luciole.desktop";
 
         # PDFs
         "application/pdf" = "org.pwmt.zathura.desktop";
@@ -409,7 +408,7 @@
 
       defaultApplications = {
         # Directories
-        "inode/directory" = "thunar.desktop";
+        "inode/directory" = "dev.noctalia.luciole.desktop";
 
         # PDFs
         "application/pdf" = "org.pwmt.zathura.desktop";
@@ -498,6 +497,7 @@
     ../../programs/claude-code.nix
     ../../programs/direnv.nix
     ../../programs/zathura.nix
+    ../../programs/luciole.nix
     ./theme.nix
     ../../programs/hypr/default.nix
     ../../programs/noctalia/default.nix

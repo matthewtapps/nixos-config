@@ -3,7 +3,7 @@
 ---------------------
 
 local terminal = "ghostty"
-local fileManager = "thunar"
+local fileManager = "luciole"
 local menu = "noctalia msg panel-toggle launcher"
 
 -------------------
@@ -190,9 +190,9 @@ hl.window_rule({
     move = { "monitor_w-window_w-40", 75 },
 })
 
--- Thunar
+-- Luciole
 hl.window_rule({
-    match = { title = ".*Thunar" },
+    match = { class = "dev.noctalia.luciole" },
     float = true,
     size = { 1100, 700 },
     move = { "monitor_w-window_w-100", "monitor_h-window_w-100" },

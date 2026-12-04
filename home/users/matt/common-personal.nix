@@ -13,7 +13,7 @@
     darktable
     qdirstat
     geeqie
-    (writeShellScriptBin "geeqie-show-in-thunar" ''exec thunar "$(dirname "$1")"'')
+    (writeShellScriptBin "geeqie-show-in-luciole" ''exec luciole "$(dirname "$1")"'')
     # Geeqie's own recursive search follows symlinks and loops on Windows
     # junctions. fd skips symlinks, so build a collection with it instead.
     # Usage: geeqie-scan DIR [-E PATTERN ...]
@@ -42,12 +42,12 @@
     inputs.claude-cowork.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
-  # Geeqie plugin: right-click a search result to open its folder in Thunar.
-  xdg.configFile."geeqie/applications/show-in-thunar.desktop".text = ''
+  # Geeqie plugin: right-click a search result to open its folder in Luciole.
+  xdg.configFile."geeqie/applications/show-in-luciole.desktop".text = ''
     [Desktop Entry]
     Type=Application
-    Name=Show in Thunar
-    Exec=geeqie-show-in-thunar %f
+    Name=Show in Luciole
+    Exec=geeqie-show-in-luciole %f
     Categories=X-Geeqie;Graphics;
     OnlyShowIn=X-Geeqie;
   '';
