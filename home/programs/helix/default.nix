@@ -6,7 +6,6 @@ in
   home.packages = with pkgs; [
     vim-hx
     
-    # Language servers
     nixd
     lua-language-server
     typescript-language-server
@@ -22,7 +21,6 @@ in
     omnisharp-roslyn
     tailwindcss-language-server
 
-    # Formatters
     taplo
   ];
   

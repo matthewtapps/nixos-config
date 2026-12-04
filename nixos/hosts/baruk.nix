@@ -11,8 +11,6 @@
     ../modules/deploy-target.nix
   ];
 
-  # DL380p Gen8 is legacy BIOS only. GRUB goes in the protective MBR gap of the
-  # GPT-labelled array, so /dev/sda needs a bios_grub partition.
   boot.loader.grub = {
     enable = true;
     device = "/dev/sda";
@@ -23,8 +21,6 @@
     '';
   };
 
-  # RBSU maps iLO's Virtual Serial Port to COM2. Serial is listed last so it
-  # owns /dev/console.
   boot.kernelParams = [
     "console=tty0"
     "console=ttyS1,115200n8"

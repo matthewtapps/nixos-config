@@ -1,14 +1,5 @@
--- Turn markdown lines into extmark virt_lines chunks.
---
--- Virtual lines never pass through treesitter, so render-markdown.nvim cannot
--- style them — this is a hand-rolled approximation that reuses render-markdown's
--- highlight groups (with treesitter fallbacks) so embeds match the buffer's
--- look.
-
 local M = {}
 
--- Each entry is tried in order; the first group that exists wins. The last
--- entry is always a builtin/treesitter group so links never dangle.
 local HL_FALLBACKS = {
 	TranscludeBorder = { "RenderMarkdownQuote", "NonText" },
 	TranscludeTitle = { "RenderMarkdownLink", "@markup.link.label" },
@@ -45,10 +36,6 @@ end
 local HEADING_ICONS = { "󰲡 ", "󰲣 ", "󰲥 ", "󰲧 ", "󰲩 ", "󰲫 " }
 local BULLET_ICONS = { "● ", "○ ", "◆ ", "◇ " }
 
----Split inline markdown into styled chunks.
----@param text string
----@param base string base highlight for unstyled spans
----@return [string, string][]
 local function inline(text, base)
 	local patterns = {
 		{ "`([^`]+)`", "TranscludeCode" },
@@ -76,7 +63,6 @@ local function inline(text, base)
 		end
 		local display = best_cap
 		if best.wikilink then
-			-- [[target|alias]] shows the alias; [[target#anchor]] shows the target.
 			display = best_cap:match("|(.*)$") or best_cap:gsub("#.*$", "")
 			display = "󰌷 " .. display
 		end
@@ -89,10 +75,6 @@ local function inline(text, base)
 	return chunks
 end
 
----Style one markdown line. `state` carries the code-fence flag across lines.
----@param line string
----@param state { in_code: boolean }
----@return [string, string][]
 function M.style_line(line, state)
 	local fence = line:match("^%s*```(.*)$")
 	if fence then
@@ -140,10 +122,6 @@ function M.style_line(line, state)
 	return inline(line, "Normal")
 end
 
----Title line chunks for an embed header.
----@param display string note name (or alias) to show
----@param anchor string|nil heading/block anchor for the subtitle
----@return [string, string][]
 function M.title(display, anchor)
 	local chunks = { { "󰈔 ", "TranscludeTitle" }, { display, "TranscludeTitle" } }
 	if anchor then
@@ -160,8 +138,6 @@ local function chunks_width(chunks)
 	return w
 end
 
--- Chunks whose display width should become the hanging indent of continuation
--- lines, so wrapped text aligns under the content, not the marker.
 local HANGING = {
 	TranscludeBullet = true,
 	TranscludeQuote = true,
@@ -173,13 +149,7 @@ local HANGING = {
 	TranscludeH6 = true,
 }
 
----Soft-wrap one virt line's chunks to `width` columns. virt_lines ignore the
----window 'wrap' option and truncate at the edge, so wrapping is on us.
----@param chunks [string, string][]
----@param width integer
----@return [string, string][][]
 local function wrap_line(chunks, width)
-	-- Border chunks repeat verbatim on every continuation line.
 	local prefix, i = {}, 1
 	while chunks[i] and chunks[i][2] == "TranscludeBorder" do
 		prefix[#prefix + 1] = chunks[i]
@@ -215,9 +185,8 @@ local function wrap_line(chunks, width)
 			local token = space .. word
 			if curw > 0 and curw + vim.fn.strdisplaywidth(token) > max then
 				flush()
-				token = word -- drop the leading space at a fold point
+				token = word
 			end
-			-- Hard-split anything wider than a whole line (URLs, long code).
 			while vim.fn.strdisplaywidth(token) > max - curw do
 				local head = vim.fn.strcharpart(token, 0, max - curw)
 				push(head, hl)
@@ -228,8 +197,6 @@ local function wrap_line(chunks, width)
 				push(token, hl)
 			end
 		end
-		-- gmatch only yields space-then-word pairs, so a chunk's trailing
-		-- whitespace (e.g. the space in a "● " marker) would vanish — restore it.
 		local trail = text:match("(%s+)$")
 		if trail and curw > 0 then
 			push(trail, hl)
@@ -254,10 +221,6 @@ local function wrap_line(chunks, width)
 	return out
 end
 
----Wrap all virt lines to fit `width` columns.
----@param virt_lines [string, string][][]
----@param width integer
----@return [string, string][][]
 function M.wrap(virt_lines, width)
 	local out = {}
 	for _, chunks in ipairs(virt_lines) do
@@ -266,10 +229,6 @@ function M.wrap(virt_lines, width)
 	return out
 end
 
----Prefix every virt line with one border chunk per nesting level.
----@param virt_lines [string, string][][]
----@param opts { border: string }
----@return [string, string][][]
 function M.borderize(virt_lines, opts)
 	for _, chunks in ipairs(virt_lines) do
 		table.insert(chunks, 1, { opts.border .. " ", "TranscludeBorder" })

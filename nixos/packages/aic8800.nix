@@ -21,29 +21,21 @@ stdenv.mkDerivation {
   sourceRoot = "source/drivers/aic8800";
 
   postPatch = ''
-    # in_irq() was removed in recent kernels, replaced by in_hardirq()
     substituteInPlace aic8800_fdrv/rwnx_rx.c \
       --replace-warn "in_irq()" "in_hardirq()"
 
-    # Use kernel request_firmware() API instead of hardcoded /lib/firmware paths.
-    # This is required on NixOS where firmware lives in /run/current-system/firmware/
-    # and may be zstd-compressed (which request_firmware handles transparently).
     substituteInPlace Makefile \
       --replace-warn "export CONFIG_USE_FW_REQUEST = n" "export CONFIG_USE_FW_REQUEST = y"
 
-    # Add USB PID 0x8D88 (UGREEN WiFi 6 adapter, AIC8800D80 chipset).
-    # Upstream doesn't include this PID yet; confirmed by shenmintao/aic8800d80 fork.
     substituteInPlace aic8800_fdrv/aicwf_usb.h \
       --replace-warn \
         "#define USB_PRODUCT_ID_AIC8800D89X2     0x8d99" \
         "#define USB_PRODUCT_ID_AIC8800D89X2     0x8d99
 #define USB_PRODUCT_ID_AIC8800D80_UGREEN 0x8d88"
 
-    # Add UGREEN PID to USB ID table (after D89X2 entry)
     sed -i '/{USB_DEVICE(USB_VENDOR_ID_AIC_V2, USB_PRODUCT_ID_AIC8800D89X2)},/a\    {USB_DEVICE(USB_VENDOR_ID_AIC_V2, USB_PRODUCT_ID_AIC8800D80_UGREEN)},' \
       aic8800_fdrv/aicwf_usb.c
 
-    # Add UGREEN PID to chipmatch function (after D89X2 block, before final else)
     sed -i '/USE AIC8800D89X2/,/return 0;/{
       /return 0;/a\    }else if(pid == USB_PRODUCT_ID_AIC8800D80_UGREEN){\
         usb_dev->chipid = PRODUCT_ID_AIC8800D81;\

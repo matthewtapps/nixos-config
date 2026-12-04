@@ -1,7 +1,3 @@
-# Herdr's Claude Code hook script, produced by running Herdr's own installer at
-# build time instead of vendoring the script text: Herdr stamps
-# HERDR_INTEGRATION_VERSION into it and reports stale copies as outdated. The
-# settings.json half of the integration lives in home/programs/claude-code.nix.
 {
   runCommand,
   herdr,

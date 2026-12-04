@@ -10,8 +10,6 @@
     withNodeJs = true;
     withRuby = false;
     withPython3 = false;
-    # The generated init.lua (lua paths, stylix colours) would otherwise fight
-    # the init.lua symlinked from ./nvim below; the wrapper loads it instead.
     sideloadInitLua = true;
 
     plugins = [
@@ -60,13 +58,11 @@
     ];
 
     extraPackages = with pkgs; [
-      # Binaries
       ripgrep
       fd
       lazygit
       fzf
 
-      # Language servers
       nixd
       lua-language-server
       typescript-language-server
@@ -86,7 +82,6 @@
       sqls
       glsl_analyzer
 
-      # Formatters
       nixfmt
       shfmt
       black
@@ -97,10 +92,6 @@
     ];
   };
 
-  # markdown-oxide global settings. Unresolved-reference diagnostics are off:
-  # the heuristic false-positives on subfolder / block-ref / apostrophe links
-  # (upstream issues #274, #404, #412) and squiggles perfectly valid embeds;
-  # obsidian.nvim owns link navigation anyway.
   xdg.configFile."moxide/settings.toml".text = ''
     unresolved_diagnostics = false
   '';

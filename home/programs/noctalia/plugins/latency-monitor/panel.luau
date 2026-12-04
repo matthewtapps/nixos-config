@@ -1,7 +1,3 @@
---!nonstrict
--- Panel view: one card per host with a sparkline of recent round trips and the
--- 10 / 30 / 60 minute averages.
-
 local rows = {}
 
 local COLOR_KEYS = {

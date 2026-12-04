@@ -5,15 +5,12 @@ let
   ifaceMac = "54:c9:ff:00:07:bf";
 
   ssid = "the gang gets wifi";
-  # Sits below the router's DHCP pool, which starts at .100.
   address = "192.168.0.10";
   prefixLength = 24;
   gateway = "192.168.0.1";
 in
 
 {
-  # Mutually exclusive with networking.networkmanager, so any host importing this
-  # must not import ./networkmanager.nix.
   networking.wireless = {
     enable = true;
     secretsFile = config.sops.secrets.wireless-conf.path;
@@ -22,8 +19,6 @@ in
 
   sops.secrets.wireless-conf = {
     sopsFile = ../../secrets/baruk.yaml;
-    # networking.wireless.enableHardening runs wpa_supplicant unprivileged, and
-    # it cannot read a secret that root holds.
     owner = "wpa_supplicant";
     restartUnits = [ "wpa_supplicant.service" ];
   };

@@ -1,26 +1,11 @@
 { pkgs, lib, ... }:
 let
-  # Floating keybind cheatsheet: the Herdr home-row layer plus the live Hyprland
-  # binds (read from the running compositor, so hypr stays authoritative and
-  # never drifts). Bound in hypr to CTRL+ALT+(SHIFT+)slash, which kanata emits
-  # from hold-f/j + `/` — see nixos/modules/kanata.nix and hypr common.lua.
-  #
-  # `toggle` opens a floating ghostty (class "cheatsheet", floated+centered by a
-  # windowrule) running `view`; if one is already open it closes it. `view`
-  # renders the sheet and pages it (q / Esc to dismiss).
-  #
-  # The Herdr block is hand-curated (mirrors home/programs/herdr) because a
-  # cheatsheet reads better than dumped TOML — keep the two in sync when you
-  # change bindings.
   cheatsheet = pkgs.writeShellScriptBin "keybind-cheatsheet" ''
     set -euo pipefail
-    # Text utils pinned; hyprctl and ghostty come from the live session PATH.
     export PATH=${lib.makeBinPath (with pkgs; [ jq less gnugrep gawk gnused coreutils util-linux ])}:$PATH
 
     RULE='────────────────────────────────────────────────────────────────'
 
-    # section TITLE BODY — BODY is tab-separated "keys<TAB>action" lines. Aligns
-    # the two columns into a table under a titled rule. Skipped if BODY is empty.
     section() {
       local title="$1" body="$2"
       [ -n "$body" ] || return 0
@@ -28,14 +13,8 @@ let
       printf '%s\n' "$body" | column -t -s "$(printf '\t')" | sed 's/^/  /'
     }
 
-    # All Hyprland binds as "CATEGORY<TAB>MODS + KEY<TAB>description", from the
-    # running compositor. Lua dispatchers all surface as `__lua` in hyprctl, so
-    # the description is the only readable action text and a bind without one is
-    # dropped. Categories use first-match priority so each bind lands in exactly
-    # one section ("window to workspace 3" is a workspace bind).
     hypr_rows() {
       hyprctl binds -j 2>/dev/null | jq -r '
-        # Hyprland modmask bits, listed in conventional display order.
         def mods($m): [
           {b:64, n:"SUPER"}, {b:4, n:"CTRL"},
           {b:8,  n:"ALT"},   {b:1, n:"SHIFT"}
@@ -53,7 +32,6 @@ let
       '
     }
 
-    # section_cat TITLE ROWS CATEGORY — render one hypr category as a table.
     section_cat() {
       section "$1" "$(printf '%s\n' "$2" | awk -F'\t' -v c="$3" '$1 == c { print $2 "\t" $3 }')"
     }
@@ -105,7 +83,6 @@ let
         'Ctrl+b then Shift+<key>\tDOES NOT WORK -- shift exits prefix mode' \
         'Ctrl+b then Tab\tcycle pane next (no home-row equivalent)')"
 
-      # Hyprland, categorised by hypr_rows.
       local rows; rows="$(hypr_rows || true)"
       section_cat "HYPRLAND · WINDOWS & FOCUS" "$rows" window
       section_cat "HYPRLAND · WORKSPACES"      "$rows" workspace

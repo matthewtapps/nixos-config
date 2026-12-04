@@ -6,10 +6,8 @@ import pytest
 import zen_profile as zp
 from conftest import DOCS, FOLDER_ID
 
-
 def find(diffs, ident):
     return next(d for d in diffs if d.ident == ident)
-
 
 def test_promote_setting_to_shared_and_profile(world):
     profile, repo = world
@@ -20,7 +18,6 @@ def test_promote_setting_to_shared_and_profile(world):
     assert repo.load("settings/personal.json", {}) == {"general.autoScroll": False}
     assert res.written == {"settings/shared.json", "settings/personal.json"}
 
-
 def test_promote_pin_keeps_bookmarks_unmanaged(world):
     profile, repo = world
     os.remove(repo.path("profiles/personal.json"))
@@ -29,7 +26,6 @@ def test_promote_pin_keeps_bookmarks_unmanaged(world):
     data = repo.load("profiles/personal.json", {})
     assert "bookmarks" not in data
     assert [p["id"] for p in data["pins"]] == [DOCS]
-
 
 def test_promote_bookmark_removed_added_renamed(world):
     profile, repo = world
@@ -44,14 +40,12 @@ def test_promote_bookmark_removed_added_renamed(world):
         (("Other Bookmarks",), "https://c.example/", "C"),
     ]
 
-
 def test_promote_toolbar_profile_creates_own_file(world):
     profile, repo = world
     diffs, _ = zp.diff_profile(profile, repo)
     zp.apply(profile, repo, [zp.Action(find(diffs, "nav-bar"), "promote", "profile")])
     assert repo.load("toolbar-personal.json", {})["placements"]["nav-bar"] == ["back-button", "urlbar-container"]
     assert repo.load("toolbar.json", {})["placements"]["nav-bar"] == ["urlbar-container", "back-button"]
-
 
 def test_promote_shortcut_updates_baseline(world):
     profile, repo = world
@@ -61,13 +55,11 @@ def test_promote_shortcut_updates_baseline(world):
     assert entry["id"] == "zen-toggle-sidebar" and entry["key"] == "x" and entry["modifiers"]["alt"] is True
     assert zp.read_baseline(profile.file(zp.BASELINE))["zen-toggle-sidebar"]["key"] == "x"
 
-
 def test_ignore_writes_ignore_list(world):
     profile, repo = world
     diffs, _ = zp.diff_profile(profile, repo)
     zp.apply(profile, repo, [zp.Action(find(diffs, "test.pref"), "ignore")])
     assert "test.pref" in repo.load("settings/ignore.json", {})["setting"]
-
 
 def test_reverts_edit_files_when_closed(world):
     profile, repo = world
@@ -84,7 +76,6 @@ def test_reverts_edit_files_when_closed(world):
     assert [d.ident for d in res.restart] == ["general.autoScroll"]
     assert os.path.exists(profile.file("prefs.js.pre-reconcile"))
 
-
 def test_reverts_queue_while_zen_runs(world):
     profile, repo = world
     os.symlink(f"127.0.0.2:+{os.getpid()}", profile.file("lock"))
@@ -93,7 +84,6 @@ def test_reverts_queue_while_zen_runs(world):
     assert [d.ident for d in res.queued] == ["test.pref"]
     assert "test.pref" in zp.read_prefs(profile.file("prefs.js"))
     assert "close Zen" in zp.summary(res)
-
 
 def test_adopt_unmanaged_bookmarks(world):
     profile, repo = world
@@ -106,7 +96,6 @@ def test_adopt_unmanaged_bookmarks(world):
     assert data["bookmarks"] == zp.read_bookmarks(profile.file("places.sqlite"))
     assert "pins" not in data and "spaces" not in data
 
-
 def test_revert_adopt_is_noop(world):
     profile, repo = world
     os.remove(repo.path("profiles/personal.json"))
@@ -117,7 +106,6 @@ def test_revert_adopt_is_noop(world):
     assert res.written == set()
     assert not os.path.exists(repo.path("profiles/personal.json"))
 
-
 def test_promote_shared_clears_profile_override(world):
     profile, repo = world
     repo.save("settings/personal.json", {"test.pref": False})
@@ -126,7 +114,6 @@ def test_promote_shared_clears_profile_override(world):
     assert repo.load("settings/shared.json", {})["test.pref"] is True
     assert "test.pref" not in repo.load("settings/personal.json", {})
     assert "settings/personal.json" in res.written
-
 
 def test_apply_refuses_unparseable_repo_json(world):
     profile, repo = world
@@ -138,7 +125,6 @@ def test_apply_refuses_unparseable_repo_json(world):
         zp.apply(profile, repo, [zp.Action(find(diffs, "test.pref"), "promote", "shared")])
     assert repo.load("settings/shared.json", {}) == before
 
-
 def test_promote_toolbar_shared_ignores_profile_file(world):
     profile, repo = world
     repo.save("toolbar-personal.json", {"placements": {"nav-bar": ["own"]}})
@@ -146,7 +132,6 @@ def test_promote_toolbar_shared_ignores_profile_file(world):
     zp.apply(profile, repo, [zp.Action(find(diffs, "nav-bar"), "promote", "shared")])
     assert repo.load("toolbar.json", {})["placements"]["nav-bar"] == ["back-button", "urlbar-container"]
     assert repo.load("toolbar-personal.json", {}) == {"placements": {"nav-bar": ["own"]}}
-
 
 def test_default_target():
     mk = lambda k: zp.Diff("setting", k, "changed", 1, 2, k, "restart")

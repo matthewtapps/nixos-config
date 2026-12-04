@@ -4,9 +4,6 @@ _: {
     nix-direnv.enable = true;
     enableNushellIntegration = true;
 
-    # nix-direnv's gcroot touch matches the .rc cache file, so a parent .envrc
-    # loaded via source_up re-evaluates its flake on every load. Only the
-    # profile symlinks are gcroots.
     stdlib = ''
       _nix_refresh_gcroots() {
         local layout_dir root

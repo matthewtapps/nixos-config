@@ -57,7 +57,6 @@ _: {
     };
   };
 
-  # Create custom filter for Home Assistant
   environment.etc."fail2ban/filter.d/home-assistant.conf".text = ''
     [Definition]
     __prefix_line = ^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}

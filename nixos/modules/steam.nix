@@ -7,9 +7,6 @@
       dedicatedServer.openFirewall = true;
       localNetworkGameTransfers.openFirewall = true;
       gamescopeSession.enable = true;
-      # GE-Proton ships Wine's Wayland driver; Proton Experimental does not.
-      # ponytail: pinned ahead of nixpkgs (11-7) for the Hyprland minimise fix;
-      # drop the override once nixpkgs reaches GE-Proton11-10.
       extraCompatPackages = [
         (pkgs.proton-ge-bin.overrideAttrs {
           version = "GE-Proton11-11";

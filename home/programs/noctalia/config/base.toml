@@ -1,8 +1,3 @@
-# Shared noctalia config for every graphical host. Per-host overrides live in
-# devices/<host>.toml, which noctalia merges over this file.
-
-# ---------------------------------------------------------------- shell -----
-
 [accessibility]
 ui_scale = 1.0
 
@@ -68,8 +63,6 @@ up = ["up"]
 down = ["down"]
 delete = ["del"]
 
-# ---------------------------------------------------------------- theme -----
-
 [theme]
 mode = "dark"
 source = "custom"
@@ -81,8 +74,6 @@ enable_community_templates = false
 
 [backdrop]
 enabled = false
-
-# ------------------------------------------------------------------ bar -----
 
 [bar.main]
 position = "top"
@@ -100,10 +91,6 @@ scale = 1.3
 
 start = ["control-center", "workspaces", "processes", "audio-vis"]
 center = ["clock", "privacy"]
-
-# Each profile sets `end` in full; a list here would never reach a host.
-
-# -------------------------------------------------------------- widgets -----
 
 [widget.control-center]
 custom_image = "/home/matt/.config/noctalia/nixos.svg"
@@ -178,8 +165,6 @@ display_mode = "graphic"
 [widget.brightness]
 show_label = false
 
-# --------------------------------------------------------- control center ---
-
 [control_center]
 width = 1020
 
@@ -201,15 +186,12 @@ type = "caffeine"
 [[control_center.shortcuts]]
 type = "nightlight"
 
-# The bar tile hides while idle, so this is where a recording starts by mouse.
 [[control_center.shortcuts]]
 type = "noctalia/screen_recorder:toggle"
 
 [control_center.calendar]
 show_events_card = true
 show_week_numbers = true
-
-# -------------------------------------------------------------- services ----
 
 [system.monitor]
 enabled = true
@@ -279,7 +261,6 @@ blurred_desktop = false
 [lockscreen_widgets]
 enabled = true
 
-# The shared AOC monitor; it is simply inactive on hosts where it is absent.
 [lockscreen_widgets.widget.clock-aoc]
 type = "clock"
 output = "137P6HA011487"
@@ -293,8 +274,6 @@ background = false
 
 [shell.greeter_sync]
 auto_sync = true
-
-# ------------------------------------------------------------- wallpaper ----
 
 [wallpaper]
 enabled = true
@@ -311,15 +290,12 @@ path = "/home/matt/.config/hypr/bg4.jpg"
 [wallpaper.automation]
 enabled = false
 
-# ----------------------------------------------------------------- misc -----
-
 [dock]
 enabled = false
 
 [desktop_widgets]
 enabled = false
 
-# Sources are path kinds written by default.nix, so there is nothing to update.
 [plugins]
 enabled = [
   "matt/latency-monitor",

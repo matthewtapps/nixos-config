@@ -1,6 +1,3 @@
-# Luau port of the v4 QML latency-monitor plugin. A headless service owns the
-# sampling; the bar widget and panel are read-only views of its state.
-
 id = "matt/latency-monitor"
 name = "Latency Monitor"
 version = "1.0.0"

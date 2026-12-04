@@ -37,8 +37,6 @@
 
     noctalia.url = "github:noctalia-dev/noctalia/cachix";
 
-    # Plugin repos have no flake.nix; Noctalia reads them as read-only path
-    # sources, so their revisions ride along with `nix flake update`.
     noctalia-plugins = {
       url = "github:noctalia-dev/official-plugins";
       flake = false;
@@ -80,14 +78,11 @@
     }@inputs:
     let
       overlays = [
-        # Swap pkgs.claude-code to the independently-tracked flake (see input).
         inputs.claude-code.overlays.default
-        # The flake's own packages use a nixpkgs that rejects unfree 1Password.
         inputs.firefox-addons.overlays.default
         (final: prev: {
           zen-browser = inputs.zen-browser.packages.${final.stdenv.hostPlatform.system}.default;
         })
-        # Ruby sass gem is broken (no bin/); replace with dart-sass for stylix gnome shell theme
         (final: prev: {
           sass = final.dart-sass;
         })
@@ -175,8 +170,6 @@
               {
                 home-manager = {
                   useGlobalPkgs = true;
-                  # home.packages go to the home-manager profile so hmswitch can
-                  # install and remove them without a system switch.
                   useUserPackages = false;
                   backupFileExtension = "bak";
                   extraSpecialArgs = {
@@ -220,9 +213,6 @@
               profiles.system = {
                 sshUser = "root";
                 magicRollback = true;
-                # A laptop finishing activation over wifi does not always
-                # confirm inside the 30 second default, and missing it rolls a
-                # good deploy back.
                 confirmTimeout = 120;
                 path =
                   inputs.deploy-rs.lib.${host.system}.activate.nixos

@@ -1,25 +1,20 @@
 { pkgs, ... }:
 {
-  # Stylix populates `home.pointerCursor` but never sets `.enable`. Home Manager
-  # deprecated inferring enablement from the option being defined, so set it here.
   home.pointerCursor.enable = true;
 
   stylix = {
     enable = true;
 
-    # Set your theme
     base16Scheme = "${pkgs.base16-schemes}/share/themes/everforest-dark-soft.yaml";
 
     polarity = "dark";
 
-    # Cursor configuration
     cursor = {
       package = pkgs.simp1e-cursors;
       name = "Simp1e Cursors";
       size = 22;
     };
 
-    # Fonts configuration
     fonts = {
       serif = {
         package = pkgs.geist-font;
@@ -45,7 +40,6 @@
       };
     };
 
-    # Auto-enable for all supported applications
     targets = {
       gtk.enable = true;
       gnome.enable = true;
@@ -54,15 +48,12 @@
       rofi.enable = false;
       ghostty.enable = true;
       starship.enable = true;
-      # wezterm.enable = true;  # kept for easy rollback
       lazygit.enable = true;
       zen-browser.profileNames = [ "Personal" ];
       qt.enable = true;
       spotify-player.enable = true;
       xfce.enable = true;
       btop.enable = true;
-      # Stylix writes ~/.config/noctalia/config.toml, which sorts after the
-      # noctalia config files in this repo and wins the merge.
       noctalia.enable = false;
     };
   };

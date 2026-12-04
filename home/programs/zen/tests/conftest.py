@@ -9,7 +9,7 @@ import pytest
 ZEN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ZEN)
 
-import zen_profile as zp  # noqa: E402
+import zen_profile as zp
 
 SPACE = "{fd5401f0-7d54-444e-bd4c-0c3784091a9d}"
 SPACE_ID = "fd5401f0-7d54-444e-bd4c-0c3784091a9d"
@@ -18,7 +18,6 @@ FOLDER_ID = zp.norm_id(FOLDER)
 PLACEHOLDER = "1775537176392-19"
 MAIL = "11111111-1111-4111-8111-111111111111"
 DOCS = "22222222-2222-4222-8222-222222222222"
-
 
 def tab(sync, url, essential=False, group=None, label=None):
     t = {
@@ -37,7 +36,6 @@ def tab(sync, url, essential=False, group=None, label=None):
         t["zenStaticLabel"] = label
     return t
 
-
 def session():
     return {
         "tabs": [
@@ -54,11 +52,9 @@ def session():
         "spaces": [{"uuid": SPACE, "name": "Main", "icon": "", "position": 1000}],
     }
 
-
 def write_session(path, data):
     with open(path, "wb") as f:
         f.write(b"mozLz40\0" + lz4.block.compress(json.dumps(data).encode()))
-
 
 def make_places(d):
     db = sqlite3.connect(os.path.join(d, "places.sqlite"))
@@ -87,13 +83,10 @@ def make_places(d):
     db.commit()
     return db
 
-
 TOOLBAR = {"placements": {"nav-bar": ["back-button", "urlbar-container"]}, "currentVersion": 28}
-
 
 def pref_line(k, v):
     return f"user_pref({json.dumps(k)}, {json.dumps(v)});\n"
-
 
 def make_profile(d):
     os.makedirs(d, exist_ok=True)
@@ -118,7 +111,6 @@ def make_profile(d):
         json.dump({"shortcuts": live_sc}, f)
     with open(os.path.join(d, "zen-shortcuts-baseline.json"), "w") as f:
         json.dump({"version": 21, "shortcuts": base}, f)
-
 
 def make_repo(root):
     zen = os.path.join(root, "home", "programs", "zen")
@@ -152,7 +144,6 @@ def make_repo(root):
     dump("settings/shared.json", {"zen.glance.enabled": False})
     dump("settings/ignore.json", {"setting": ["app.*"]})
     dump("shortcuts/shared.json", [])
-
 
 @pytest.fixture
 def world(tmp_path):

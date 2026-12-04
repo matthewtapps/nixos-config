@@ -9,8 +9,6 @@ pub struct Peer {
     pub online: bool,
 }
 
-/// Replaces tailnet discovery, which gives every peer the same port and so
-/// cannot address two daemons on one machine.
 pub fn from_override(spec: &str, fallback_port: u16) -> Vec<Peer> {
     spec.split(',')
         .filter_map(|entry| {
@@ -53,7 +51,6 @@ struct Node {
     os: Option<String>,
 }
 
-/// Reads the in-memory netmap over a unix socket, making no network request.
 pub fn discover(tailscale_bin: &str, port: u16) -> Option<(String, Vec<Peer>)> {
     let output = Command::new(tailscale_bin).args(["status", "--json"]).output().ok()?;
     if !output.status.success() {
@@ -73,7 +70,6 @@ pub fn discover(tailscale_bin: &str, port: u16) -> Option<(String, Vec<Peer>)> {
         .peer
         .unwrap_or_default()
         .into_values()
-        // Phones and tablets run no daemon, so they never answer a sync request.
         .filter(|node| node.os.as_deref() != Some("android") && node.os.as_deref() != Some("iOS"))
         .filter_map(|node| {
             let address = node.tailscale_ips?.into_iter().find(|ip| !ip.contains(':'))?;

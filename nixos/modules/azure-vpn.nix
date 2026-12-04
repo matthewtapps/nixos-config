@@ -1,4 +1,3 @@
-# nixos/modules/azure-vpn.nix
 {
   pkgs,
   lib,
@@ -26,7 +25,6 @@ in
   config = lib.mkIf cfg.enable {
     environment.systemPackages = [ azureVpnPackage ];
 
-    # Required certificates
     environment.etc = {
       "ssl/certs/DigiCert_Global_Root_G2.pem".text = ''
         -----BEGIN CERTIFICATE-----
@@ -54,7 +52,6 @@ in
       '';
     };
 
-    # Security wrapper with necessary capabilities
     security.wrappers = {
       microsoft-azurevpnclient = {
         owner = "root";
@@ -76,7 +73,6 @@ in
       }
     ];
 
-    # Systemd-resolved configuration
     services.resolved = {
       enable = true;
       settings.Resolve = {
@@ -92,7 +88,6 @@ in
       };
     };
 
-    # D-Bus permissions for Azure VPN
     services.dbus.packages = [
       pkgs.gnome-keyring
       (pkgs.writeTextFile {
@@ -145,7 +140,6 @@ in
       })
     ];
 
-    # Polkit rules for network management
     security.polkit.extraConfig = ''
       polkit.addRule(function(action, subject) {
         if (action.id.indexOf("org.freedesktop.resolve1.") == 0 ||
@@ -179,7 +173,6 @@ in
       });
     '';
 
-    # Add users to networkmanager group
     users.users = lib.genAttrs cfg.users (user: {
       extraGroups = [ "networkmanager" ];
     });

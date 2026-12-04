@@ -8,7 +8,6 @@ let
   base16 = inputs.stylix.inputs.base16.lib { inherit pkgs lib; };
   storeId = "a7e3c9f1";
   addons = pkgs.firefox-addons;
-  # Not packaged in rycee firefox-addons; bump version, url and sha256 by hand.
   no-youtube-shorts = addons.buildFirefoxXpiAddon {
     pname = "no-youtube-shorts";
     version = "3.1.4";
@@ -27,8 +26,6 @@ let
   };
 in
 {
-  # One profile group for every declared profile, so Zen's switcher lists
-  # them all. Home-manager's storeId alone would give each its own group.
   inherit storeId;
 
   avatars = {
@@ -57,12 +54,9 @@ in
       toolkit-for-ynab
     ];
     work = [ addons.onepassword-password-manager ];
-    # Its rules live in the extension's own storage; set them in its options page.
     personalOnly = [ addons.simple-modify-header ];
   };
 
-  # Stylix's Zen CSS in another base16 scheme, marking a non-default profile.
-  # It imports a Stylix-internal path, so a Stylix update can break the build.
   themed =
     scheme:
     let
@@ -122,7 +116,6 @@ in
       presets.betterfox.enable = true;
       spaces = byId (data.spaces or [ ]);
       pins = byId (data.pins or [ ]);
-      # Zen hides an outline on the page container; the box-shadow survives.
       userChrome =
         let
           inherit (config.lib.stylix) colors;
@@ -144,19 +137,15 @@ in
         byId (readJSON ./shortcuts/shared.json [ ]) // byId (readJSON (./shortcuts + "/${path}.json") [ ])
       );
       mods = [
-        "a6335949-4465-4b71-926c-4a52d34bc9c0" # Better Find Bar
-        "c6813222-6571-4ba6-8faf-58f3343324f6" # Disable Rounded Corners
+        "a6335949-4465-4b71-926c-4a52d34bc9c0"
+        "c6813222-6571-4ba6-8faf-58f3343324f6"
       ];
       settings = {
-        # Profile-scoped extensions start disabled without this.
         "extensions.autoDisableScopes" = 0;
-        # user.js re-applies this on every start; toolbar edits in Zen are lost.
         "browser.uiCustomization.state" = builtins.toJSON (builtins.fromJSON (builtins.readFile toolbar));
         "browser.profiles.enabled" = true;
         "browser.profiles.created" = true;
-        # Hides passkeys in the login dropdown; Bitwarden and 1Password still work.
         "security.webauthn.enable_conditional_mediation" = false;
-        # The PasswordManagerEnabled policy still leaves the "Manage Passwords" footer.
         "signon.rememberSignons" = false;
         "signon.showAutoCompleteFooter" = false;
         "signon.showAutoCompleteImport" = "";
@@ -165,11 +154,8 @@ in
         "zen.theme.accent-color" = lib.mkDefault "#a0d490";
       }
       // lib.optionalAttrs (data ? bookmarks) {
-        # Zen re-imports declared bookmarks on each start; Sync would push
-        # that reset to every other device.
         "services.sync.engine.bookmarks" = false;
       }
-      # zen-reconcile writes these; 90 beats Stylix and Betterfox definitions.
       // lib.mapAttrs (_: lib.mkOverride 90) jsonSettings;
     }
     // lib.optionalAttrs (data ? bookmarks) {

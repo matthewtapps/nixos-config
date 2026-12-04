@@ -1,5 +1,3 @@
-
-# Create this file at: nixos/packages/vim-hx.nix
 { lib
 , stdenv
 , fetchFromGitHub
@@ -28,21 +26,16 @@ rustPlatform.buildRustPackage rec {
     makeWrapper
   ];
 
-  # Don't build/fetch grammars in the build sandbox
   HELIX_DISABLE_AUTO_GRAMMAR_BUILD = "1";
 
-  # Set runtime path
   HELIX_DEFAULT_RUNTIME = placeholder "out/lib/runtime";
 
-  # Build the terminal version
   buildAndTestSubdir = "helix-term";
 
   postInstall = ''
-    # Install runtime files
     mkdir -p $out/lib
     cp -r runtime $out/lib/runtime
 
-    # Install shell completions if they exist
     if [ -d contrib/completion ]; then
       installShellCompletion --cmd hx \
         --bash contrib/completion/hx.bash \
@@ -50,13 +43,9 @@ rustPlatform.buildRustPackage rec {
         --zsh contrib/completion/hx.zsh
     fi
 
-    # Create wrapper to set HELIX_RUNTIME if not already set
     wrapProgram $out/bin/hx \
       --set-default HELIX_RUNTIME "$out/lib/runtime"
   '';
-
-  # Note: We skip grammar building in postFixup to avoid network access in sandbox
-  # Users can run `hx --grammar fetch && hx --grammar build` after installation
 
   meta = with lib; {
     description = "A Helix fork with Vim-like keybindings";

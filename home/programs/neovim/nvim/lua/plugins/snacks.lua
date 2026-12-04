@@ -109,7 +109,6 @@ return {
 			end,
 			desc = "Rename File",
 		},
-		-- LSP
 		{
 			"gd",
 			function()

@@ -1,4 +1,3 @@
--- home/programs/neovim/nvim/lua/plugins/oil.lua
 return {
 	"stevearc/oil.nvim",
 	dependencies = { "nvim-tree/nvim-web-devicons" },
@@ -41,12 +40,8 @@ return {
 						if entry and entry.type == "file" then
 							local dir = oil.get_current_dir()
 							local filename = dir .. entry.name
-							-- Close oil
 							oil.close()
-							-- Open file in new WezTerm tab
 							vim.fn.system('wezterm cli spawn -- nvim "' .. filename .. '"')
-						-- Optionally close current nvim if you want
-						-- vim.cmd('quit')
 						else
 							oil.select()
 						end

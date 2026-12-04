@@ -1,15 +1,8 @@
 { pkgs, ... }:
 {
-  # steam-hardware tags /dev/uinput `uaccess`; with an ACL present, udev's
-  # MODE="0660" GROUP="uinput" lands on the ACL mask instead of `group::`, so
-  # kanata gets EACCES. `+` runs setfacl as root, outside the unit sandbox.
   systemd.services.kanata-default.serviceConfig.ExecStartPre =
     "+${pkgs.acl}/bin/setfacl -m g:uinput:rw /dev/uinput";
 
-  # Home-row modifier for Herdr (home/programs/herdr), which has no hold-vs-tap
-  # of its own. Tap f/j -> the letter; hold f/j (+ optional shift) -> a layer
-  # driving Herdr's bindings. Both keys enter one layer, so hold with the hand
-  # opposite the action key. Applies to every keyboard, system-wide.
   services.kanata = {
     enable = true;
     keyboards.default = {

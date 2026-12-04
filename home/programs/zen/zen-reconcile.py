@@ -12,7 +12,6 @@ import zen_profile as zp
 KINDS = [None, "bookmark", "pin", "space", "toolbar", "setting", "shortcut"]
 MARKS = {"promote": "P", "revert": "R", "ignore": "I"}
 
-
 class Confirm(ModalScreen):
     BINDINGS = [Binding("y", "answer(True)", "Yes"), Binding("n", "answer(False)", "No"),
                 Binding("escape", "answer(False)", "No")]
@@ -27,7 +26,6 @@ class Confirm(ModalScreen):
     def action_answer(self, value):
         self.dismiss(value)
 
-
 class Message(ModalScreen):
     BINDINGS = [Binding("escape", "close", "Close"), Binding("enter", "close", "Close")]
 
@@ -40,7 +38,6 @@ class Message(ModalScreen):
 
     def action_close(self):
         self.dismiss(None)
-
 
 class ReconcileApp(App):
     CSS = """
@@ -79,7 +76,6 @@ class ReconcileApp(App):
         yield Footer()
 
     def on_mount(self):
-        # update_cell never widens a column, so an auto-sized empty one stays at 0.
         self.cols = [self.table.add_column("mark", width=4)] + list(
             self.table.add_columns("kind", "change", "item", "revert"))
         self.reload()
@@ -190,7 +186,6 @@ class ReconcileApp(App):
 
         self.push_screen(Confirm(f"Apply {len(actions)} actions to {self.profile.name}?"), done)
 
-
 def main(argv):
     ap = argparse.ArgumentParser(prog="zen-reconcile")
     ap.add_argument("--repo", help="writable checkout; promote and ignore are off without one")
@@ -209,7 +204,6 @@ def main(argv):
     if active is None:
         sys.exit(f"no activated config at {args.active} and no checkout")
     ReconcileApp(checkout, profiles, active=active).run()
-
 
 if __name__ == "__main__":
     main(sys.argv[1:])

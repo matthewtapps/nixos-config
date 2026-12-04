@@ -11,7 +11,6 @@
     ../modules/avahi.nix
   ];
 
-  # disko fills in grub.devices from the EF02 partition.
   boot.loader.grub = {
     enable = true;
     efiSupport = true;
@@ -25,7 +24,6 @@
   services.displayManager.gdm.enable = true;
   services.desktopManager.gnome.enable = true;
 
-  # Enabling flatpak also pulls in GNOME Software as the app store.
   services.flatpak.enable = true;
   systemd.services.flatpak-add-flathub = {
     wantedBy = [ "multi-user.target" ];

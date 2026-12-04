@@ -1,6 +1,3 @@
-# Publishes GCS character sheets as static HTML on the home server. `sheets` is
-# the authoritative list: sync-sheets mirrors it with rsync --delete, so removing
-# an entry unpublishes it.
 {
   config,
   pkgs,
@@ -55,8 +52,6 @@ let
         src="$root/''${paths[$i]}"
         [ -f "$src" ] || { echo "sync-sheets: missing sheet: $src" >&2; exit 1; }
 
-        # gcs writes the export beside its input, so export from a scratch copy
-        # named for the slug rather than polluting the library.
         cp -- "$src" "$work/$slug.gcs"
         gcs -settings "$work/prefs.json" -log-file "$work/gcs.log" \
           -text "$template" "$work/$slug.gcs"

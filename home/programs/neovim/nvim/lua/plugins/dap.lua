@@ -13,7 +13,6 @@ return {
       },
     },
 
-    -- stylua: ignore
     keys = {
       { "<leader>d",  "",                                                                                   desc = "+debug",                 mode = { "n", "v" } },
       { "<leader>dB", function() require("dap").set_breakpoint(vim.fn.input('Breakpoint condition: ')) end, desc = "Breakpoint Condition" },
@@ -75,7 +74,7 @@ return {
             type = 'pwa-node',
             request = 'launch',
             name = 'Launch Current File (pwa-node)',
-            cwd = "${workspaceFolder}", -- vim.fn.getcwd(),
+            cwd = "${workspaceFolder}",
             args = { '${file}' },
             sourceMaps = true,
             protocol = 'inspector',

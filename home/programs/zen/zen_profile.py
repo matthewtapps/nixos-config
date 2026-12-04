@@ -18,26 +18,21 @@ MODIFIERS = ("accel", "alt", "control", "meta", "shift")
 BASELINE = "zen-shortcuts-baseline.json"
 PREF_RE = re.compile(r'^user_pref\("((?:[^"\\]|\\.)*)",\s*(.*)\);\s*$', re.M)
 
-
 def norm_id(raw):
     s = raw.strip("{}")
     try:
         return str(uuid.UUID(s))
     except ValueError:
-        # Folder ids are "<ms>-<n>", not UUIDs.
         return str(uuid.uuid5(uuid.NAMESPACE_URL, "zen:" + s))
-
 
 def backup(path):
     if os.path.exists(path):
         shutil.copy2(path, path + ".pre-reconcile")
 
-
 def read_bookmarks(places):
     if not os.path.exists(places):
         raise ValueError(f"{places}: not found")
     with tempfile.TemporaryDirectory() as tmp:
-        # Zen locks the live file and keeps recent writes in the -wal.
         copy = os.path.join(tmp, "places.sqlite")
         for suffix in ("", "-wal"):
             if os.path.exists(places + suffix):
@@ -75,7 +70,6 @@ def read_bookmarks(places):
         result.append({"name": "Other Bookmarks", "bookmarks": other})
     return result
 
-
 def load_session(path):
     if not os.path.exists(path):
         raise ValueError(f"{path}: not found")
@@ -85,12 +79,10 @@ def load_session(path):
         raise ValueError(f"{path}: not a mozLz4 file")
     return json.loads(lz4.block.decompress(raw[8:]))
 
-
 def save_session(path, data):
     backup(path)
     with open(path, "wb") as f:
         f.write(MAGIC + lz4.block.compress(json.dumps(data).encode()))
-
 
 def entry_of(tab):
     initial = (tab.get("_zenPinnedInitialState") or {}).get("entry")
@@ -98,7 +90,6 @@ def entry_of(tab):
         return initial
     entries = tab.get("entries") or [{}]
     return entries[min(tab.get("index", 1), len(entries)) - 1]
-
 
 def session_pins(data):
     folders = [f for f in data.get("folders", []) if f.get("pinned")]
@@ -155,14 +146,12 @@ def session_pins(data):
     pins.sort(key=lambda p: p["position"])
     return spaces, pins, {"pinned": len(pinned), "placeholders": skipped, "folders": len(folders)}
 
-
 def read_prefs(path):
     if not os.path.exists(path):
         return {}
     with open(path, encoding="utf-8") as f:
         text = f.read()
     return {json.loads(f'"{k}"'): json.loads(v) for k, v in PREF_RE.findall(text)}
-
 
 def remove_prefs(path, keys):
     backup(path)
@@ -176,20 +165,16 @@ def remove_prefs(path, keys):
     with open(path, "w", encoding="utf-8") as f:
         f.writelines(keep)
 
-
 def _by_id(entries):
     return {e["id"]: e for e in entries if e.get("id")}
-
 
 def read_shortcuts(path):
     with open(path) as f:
         return _by_id(json.load(f)["shortcuts"])
 
-
 def read_baseline(path):
     with open(path) as f:
         return _by_id(json.load(f)["shortcuts"])
-
 
 def zen_running(profile_dir):
     try:
@@ -202,10 +187,8 @@ def zen_running(profile_dir):
     except ProcessLookupError:
         return False
     except PermissionError:
-        # Alive under another user; treat as running.
         pass
     return True
-
 
 class Profile:
     def __init__(self, name, dir):
@@ -219,7 +202,6 @@ class Profile:
     def file(self, name):
         return os.path.join(self.dir, name)
 
-
 def discover(zen_dir):
     ini = configparser.ConfigParser(interpolation=None)
     ini.optionxform = str
@@ -231,7 +213,6 @@ def discover(zen_dir):
             relative = sec.get("IsRelative", "1") == "1"
             out.append(Profile(sec["Name"], os.path.join(zen_dir, sec["Path"]) if relative else sec["Path"]))
     return out
-
 
 class Repo:
     def __init__(self, root):
@@ -268,10 +249,8 @@ class Repo:
         own = f"toolbar-{key}.json"
         return own if os.path.exists(self.path(own)) else "toolbar.json"
 
-
 def count_bookmarks(entries):
     return sum(count_bookmarks(e["bookmarks"]) if "bookmarks" in e else 1 for e in entries)
-
 
 def export_main(argv):
     if len(argv) != 2:
@@ -292,7 +271,6 @@ def export_main(argv):
           f" ({sum(p['isEssential'] for p in tabs)} essentials),"
           f" {len(pins) - len(tabs)} folders")
 
-
 TOOLBAR_FOLDER = "[toolbar]"
 PIN_FIELDS = ("url", "isEssential", "folderParentId", "workspace", "folderIcon")
 REVERT_TEXT = {
@@ -301,7 +279,6 @@ REVERT_TEXT = {
     "edit": "edits Zen's files; needs this profile's Zen closed",
     "none": "nothing to revert; bookmarks are not managed",
 }
-
 
 @dataclass
 class Diff:
@@ -314,18 +291,14 @@ class Diff:
     revert: str
     extra: dict = field(default_factory=dict)
 
-
 def show(value):
     return "(absent)" if value is None else json.dumps(value, ensure_ascii=False)
-
 
 def ignored(ignore, kind, ident):
     return any(ident == p or (p.endswith("*") and ident.startswith(p[:-1])) for p in ignore.get(kind, []))
 
-
 def _show_path(path):
     return "/".join("Toolbar" if p == TOOLBAR_FOLDER else p for p in path) or "Menu"
-
 
 def flatten_bookmarks(tree, path=()):
     out = []
@@ -335,7 +308,6 @@ def flatten_bookmarks(tree, path=()):
         elif e.get("url"):
             out.append((path, e["url"], e.get("name", "")))
     return out
-
 
 def diff_bookmarks(live, config):
     lf, cf = flatten_bookmarks(live), flatten_bookmarks(config)
@@ -372,11 +344,9 @@ def diff_bookmarks(live, config):
                               f"{_show_path(folder)}: order changed", "restart", {"path": folder}))
     return diffs
 
-
 def _pin_label(p):
     kind = "essential" if p.get("isEssential") else "folder" if p.get("isGroup") else "pin"
     return f"{kind}: {p.get('title') or p.get('url') or p['id']}"
-
 
 def diff_pins(live_spaces, live_pins, config):
     diffs = []
@@ -414,7 +384,6 @@ def diff_pins(live_spaces, live_pins, config):
             diffs.append(Diff("space", i, "removed", None, c, f"space: {c['name']}", "switch"))
     return diffs
 
-
 def diff_toolbar(prefs, toolbar):
     raw = prefs.get(TOOLBAR_PREF)
     if not raw:
@@ -423,7 +392,6 @@ def diff_toolbar(prefs, toolbar):
     conf = toolbar.get("placements", {})
     return [Diff("toolbar", a, "changed", live.get(a) or [], conf.get(a) or [], a, "restart")
             for a in sorted(set(live) | set(conf)) if (live.get(a) or []) != (conf.get(a) or [])]
-
 
 def diff_settings(prefs, declared):
     diffs = []
@@ -437,18 +405,15 @@ def diff_settings(prefs, declared):
             diffs.append(Diff("setting", k, "added", v, None, f"{k} = {show(v)}", "edit"))
     return diffs
 
-
 def shortcut_state(entry):
     mods = entry.get("modifiers") or {}
     return {"key": entry.get("key") or "", "keycode": entry.get("keycode") or "",
             "modifiers": [m for m in MODIFIERS if mods.get(m)], "disabled": bool(entry.get("disabled"))}
 
-
 def _keys(state):
     if state["disabled"]:
         return "disabled"
     return "+".join(state["modifiers"] + [state["key"] or state["keycode"]])
-
 
 def diff_shortcuts(live, baseline):
     diffs = []
@@ -458,7 +423,6 @@ def diff_shortcuts(live, baseline):
             ls, bs = shortcut_state(e), shortcut_state(b)
             diffs.append(Diff("shortcut", i, "changed", ls, bs, f"{i}: {_keys(bs)} -> {_keys(ls)}", "edit"))
     return diffs
-
 
 def diff_profile(profile, repo, overlay=False):
     ignore = repo.load("settings/ignore.json", {})
@@ -508,32 +472,27 @@ def diff_profile(profile, repo, overlay=False):
 
     return [d for d in diffs if not is_ignored(d)], notes
 
-
 def reconcile(profile, active, checkout):
     diffs, notes = diff_profile(profile, active)
     if checkout is None:
         notes.append("read-only: no checkout; promote and ignore are off")
         pending = set()
     else:
-        # user.js only reflects the activated generation, so overlay checkout settings.
         ahead = {(d.kind, d.ident) for d in diff_profile(profile, checkout, overlay=True)[0]}
         pending = {(d.kind, d.ident) for d in diffs} - ahead
     for d in diffs:
         d.extra["pending"] = (d.kind, d.ident) in pending
     return diffs, notes
 
-
 def default_target(d):
     per_profile = d.kind == "setting" and (d.ident == "zen.theme.accent-color" or d.ident.startswith("font.name."))
     return "profile" if per_profile else "shared"
-
 
 @dataclass
 class Action:
     diff: Diff
     verb: str
     target: str = "shared"
-
 
 @dataclass
 class Result:
@@ -542,7 +501,6 @@ class Result:
     queued: list = field(default_factory=list)
     restart: list = field(default_factory=list)
     switch: list = field(default_factory=list)
-
 
 def _folder(tree, path, create):
     level = tree
@@ -562,7 +520,6 @@ def _folder(tree, path, create):
         level = node["bookmarks"]
     return level
 
-
 def _insert_bookmark(config, live, path, url, name):
     folder = _folder(config, path, True)
     siblings = [u for p, u, _ in flatten_bookmarks(live) if p == path]
@@ -573,12 +530,10 @@ def _insert_bookmark(config, live, path, url, name):
             pos = i + 1
     folder.insert(pos, {"name": name, "url": url})
 
-
 def _remove_bookmark(config, path, url):
     folder = _folder(config, path, False)
     if folder is not None:
         folder[:] = [e for e in folder if e.get("url") != url]
-
 
 def _promote_bookmark(config, live, d):
     tree = config.setdefault("bookmarks", [])
@@ -601,7 +556,6 @@ def _promote_bookmark(config, live, d):
         for i, e in zip(slots, items):
             folder[i] = e
 
-
 def _promote_pin(config, d):
     pins = config.setdefault("pins", [])
     spaces = config.setdefault("spaces", [])
@@ -611,7 +565,6 @@ def _promote_pin(config, d):
             spaces.append(d.live)
         return
     if d.change == "reordered":
-        # ponytail: copies live positions as-is; ties with config-only pins keep file order.
         for p in pins:
             p["position"] = d.extra["positions"].get(p["id"], p["position"])
     else:
@@ -620,12 +573,10 @@ def _promote_pin(config, d):
             pins.append(d.live)
     pins.sort(key=lambda p: p.get("position", 1000))
 
-
 def _flake_shortcut(entry):
     mods = entry.get("modifiers") or {}
     return {"id": entry["id"], "key": entry.get("key"), "keycode": entry.get("keycode"),
             "modifiers": {m: bool(mods.get(m)) for m in MODIFIERS}, "disabled": bool(entry.get("disabled"))}
-
 
 def _revert_session(data, pin_ids, space_ids):
     raw_folders = {f["id"] for f in data.get("folders", []) if norm_id(f["id"]) in pin_ids}
@@ -651,7 +602,6 @@ def _revert_session(data, pin_ids, space_ids):
                 t["zenWorkspace"] = fallback
     return data
 
-
 def _unset_override(repo, profile, kind, ident, res):
     rel = f"settings/{profile.key}.json" if kind == "setting" else f"shortcuts/{profile.key}.json"
     if not os.path.exists(repo.path(rel)):
@@ -668,12 +618,10 @@ def _unset_override(repo, profile, kind, ident, res):
         data = kept
     res.written.add(repo.save(rel, data))
 
-
 def check_repo(repo):
     for pat in ("profiles/*.json", "settings/*.json", "shortcuts/*.json", "toolbar*.json"):
         for p in sorted(glob.glob(repo.path(pat))):
             repo.load(os.path.relpath(p, repo.zen), None)
-
 
 def apply(profile, repo, actions):
     if repo is None:
@@ -745,7 +693,6 @@ def apply(profile, repo, actions):
         res.reverted, res.queued = res.queued, []
     return res
 
-
 def _apply_edits(profile, diffs):
     prefs = {d.ident for d in diffs if d.kind == "setting"}
     if prefs:
@@ -768,7 +715,6 @@ def _apply_edits(profile, diffs):
                     e[k] = base[e["id"]].get(k)
         with open(path, "w") as f:
             json.dump(data, f)
-
 
 def summary(res):
     lines = []

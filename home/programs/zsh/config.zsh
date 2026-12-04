@@ -1,57 +1,34 @@
-# Interactive zsh setup.
-
-# Allow `#` comments on the interactive command line, so pasted scripts with
-# comments run as-is (bash allows this; zsh does not by default).
 setopt interactive_comments
 
-# --- vi mode ---
 bindkey -v
 export KEYTIMEOUT=1
 
-# Cursor shape per mode: bar in insert, block in normal. Use add-zle-hook-widget
-# so we append to (not clobber) the hooks autosuggestions/atuin also register.
 autoload -Uz add-zle-hook-widget
 _zsh_cursor_select() {
     case $KEYMAP in
-        vicmd) printf '\e[2 q' ;;   # steady block
-        *)     printf '\e[6 q' ;;   # steady bar
+        vicmd) printf '\e[2 q' ;;
+        *)     printf '\e[6 q' ;;
     esac
 }
 _zsh_cursor_init() { printf '\e[6 q'; }
 add-zle-hook-widget keymap-select _zsh_cursor_select
 add-zle-hook-widget line-init _zsh_cursor_init
 
-# --- keybindings ---
-# ctrl+p / ctrl+n: history navigation (matches the bash binds)
 bindkey '^P' up-line-or-history
 bindkey '^N' down-line-or-history
-# ctrl+w / ctrl+h: delete word backward
 bindkey '^W' backward-kill-word
 bindkey '^H' backward-kill-word
-# ctrl+left / ctrl+right: move backward/forward one word
 bindkey '^[[1;5D' backward-word
 bindkey '^[[1;5C' forward-word
-# ctrl+space: accept the autosuggestion (ghost text)
 bindkey '^ ' autosuggest-accept
-# ctrl+r fuzzy history search is provided by the atuin zsh integration.
 
-# --- completion behaviour (case-insensitive + menu + colours) ---
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'l:|=* r:|=*'
 zstyle ':completion:*' menu select
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 
-# --- functions ---
-
-# config-<root>.toml puts new worktrees at ~/<root>/<repo>/<branch>, beside the
-# other worktrees of the bare repo. A server reads the config once at startup and
-# then serves every pane that attaches to it, so keying HERDR_SESSION by the same
-# root stops a server started elsewhere from handing those panes ~/.herdr.
 herdr() {
     local -a envv
     local root common dir=${PWD:A}
-    # Herdr builds every worktree path as <worktrees.directory>/<repo>/<branch>,
-    # so under a plain checkout config-<root>.toml (directory = ~/<root>) would
-    # put new worktrees inside that working tree.
     common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
     if [[ -z "$common" || "$common" == */.bare ]]; then
         for root in cs dev; do
@@ -70,12 +47,6 @@ herdr() {
     fi
 }
 
-# lazygit can't run in a bare-repo parent (the "worktrees level 2" layout used by
-# ~/cs and ~/dev repos: <root>/<repo>/.bare + a .git pointer file). It needs a work tree, so
-# `git rev-parse --show-toplevel` fails at the parent with "must be run in a work
-# tree". When cwd is such a parent, launch lazygit inside one of its worktrees
-# instead, preferring a sibling named `main`, else the first sibling worktree, else
-# any worktree. Runs in a subshell so the shell cwd doesn't move.
 lg() {
     emulate -L zsh
     if [[ $(git rev-parse --is-bare-repository 2>/dev/null) == true ]]; then
@@ -100,8 +71,6 @@ nixswitch() {
     nh os switch ~/nixos-config
 }
 
-# `nh home` only accepts homeConfigurations attrs, and home-manager is part of
-# the system config here.
 hmswitch() {
     local out
     out=$(nom build --no-link --print-out-paths \
@@ -118,8 +87,6 @@ fleetstatus() {
     for host in ${=nodes}; do
         ssh -o ConnectTimeout=5 -o BatchMode=yes "$host" '
             gen=$(readlink /nix/var/nix/profiles/system); gen=${gen#system-}
-            # Every switch repoints /run/current-system, so only the boot pieces
-            # say whether a reboot is actually owed.
             reboot=-
             for part in kernel initrd kernel-modules; do
                 [ "$(readlink -f /run/booted-system/$part 2>/dev/null)" \
@@ -161,9 +128,6 @@ fleetswitch() {
 
     (( $#targets )) || { print -u2 "fleetswitch: no hosts deployable"; return 1 }
 
-    # deploy-rs revokes already-succeeded profiles when any node in a multi-node
-    # run fails. Its spinner swallows nix output whenever more than one host
-    # builds, which is why nom needs --no-progress to have anything to render.
     deploy --no-progress --skip-checks --rollback-succeeded false \
         --targets "${targets[@]}" -- --log-format internal-json -v |& nom --json
     return ${pipestatus[1]}
@@ -176,8 +140,6 @@ nixc() {
     cd "$prev" || return
 }
 
-# nix wrapper: auto-append `--command zsh` to `nix shell`/`nix develop`
-# so subshells drop back into zsh.
 nix() {
     local subcmd="$1" a has_command=0
     if [[ "$subcmd" == "shell" || "$subcmd" == "develop" ]]; then
@@ -195,7 +157,6 @@ nix() {
     command nix "$@"
 }
 
-# Report language runtimes that are behind the cached latest version.
 vup() {
     local cache="$HOME/.cache/version-checks" found=0 current latest
     if command -v node >/dev/null 2>&1 && [[ -f "$cache/node.latest" ]]; then
@@ -221,7 +182,6 @@ vup() {
     [[ $found -eq 0 ]] && echo "All language runtimes up to date."
 }
 
-# Git repo overview report (https://piechowski.io/post/git-commands-before-reading-code/)
 git-overview() {
     if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
         echo "Not a git repository."

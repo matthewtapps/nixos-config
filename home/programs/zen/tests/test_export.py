@@ -8,10 +8,8 @@ from conftest import FOLDER_ID, SPACE_ID, make_places, session, write_session
 
 SCRIPT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "zen-export.py")
 
-
 def run(profile, out):
     return subprocess.run([sys.executable, SCRIPT, profile, out], capture_output=True, text=True)
-
 
 def test_export():
     with tempfile.TemporaryDirectory() as d:
@@ -47,7 +45,6 @@ def test_export():
          "position": 300, "isEssential": False, "workspace": SPACE_ID,
          "container": None, "folderParentId": FOLDER_ID},
     ]
-
 
 def test_bad_session():
     with tempfile.TemporaryDirectory() as d:

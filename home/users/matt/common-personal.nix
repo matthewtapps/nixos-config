@@ -14,9 +14,6 @@
     qdirstat
     geeqie
     (writeShellScriptBin "geeqie-show-in-luciole" ''exec luciole "$(dirname "$1")"'')
-    # Geeqie's own recursive search follows symlinks and loops on Windows
-    # junctions. fd skips symlinks, so build a collection with it instead.
-    # Usage: geeqie-scan DIR [-E PATTERN ...]
     (writeShellScriptBin "geeqie-scan" ''
       set -eu
       dir=$1
@@ -42,7 +39,6 @@
     inputs.claude-cowork.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
-  # Geeqie plugin: right-click a search result to open its folder in Luciole.
   xdg.configFile."geeqie/applications/show-in-luciole.desktop".text = ''
     [Desktop Entry]
     Type=Application

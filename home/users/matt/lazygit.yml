@@ -2,8 +2,6 @@ disableStartupPopups: true
 promptToReturnFromSubprocess: false
 gui:
   theme:
-    # Dark grey selection bg (everforest bg3) instead of default palette
-    # highlight, which resolved to aqua and left text unreadable.
     selectedLineBgColor:
       - "#4d5960"
     selectedRangeBgColor:

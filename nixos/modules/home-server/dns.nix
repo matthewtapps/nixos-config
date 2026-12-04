@@ -24,8 +24,6 @@ in
     resolveLocalQueries = false;
 
     settings = {
-      # The wifi interface gets its address well after dnsmasq starts, and
-      # bind-interfaces would fail on a socket that does not exist yet.
       bind-dynamic = true;
       interface = [
         iface
@@ -38,8 +36,6 @@ in
         "1.0.0.1"
       ];
 
-      # Avahi already answers for .local across the fleet, so serving it here
-      # would collide with mDNS.
       inherit domain;
       local = "/${domain}/";
 
@@ -52,8 +48,6 @@ in
   };
 
   networking = {
-    # NetworkManager owns resolv.conf on this host, so networking.nameservers
-    # would be overwritten by the DHCP lease.
     networkmanager.insertNameservers = [ "127.0.0.1" ];
     firewall.interfaces.${iface} = {
       allowedTCPPorts = [ 53 ];

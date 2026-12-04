@@ -1,5 +1,4 @@
 _: {
-  # BIOS boot partition plus ESP, so GRUB boots whichever firmware the laptop has.
   disko.devices.disk.main = {
     type = "disk";
     device = "/dev/sda";

@@ -6,7 +6,6 @@ return {
 		{ "<leader>bP", "<Cmd>BufferLineGroupClose ungrouped<CR>", desc = "Delete Non-Pinned Buffers" },
 		{ "<leader>br", "<Cmd>BufferLineCloseRight<CR>", desc = "Delete Buffers to the Right" },
 		{ "<leader>bl", "<Cmd>BufferLineCloseLeft<CR>", desc = "Delete Buffers to the Left" },
-      -- stylua: ignore
 		{ "<leader>bd", function() Snacks.bufdelete() end, desc = "Delete Buffer", },
 		{ "<leader>bo", function() Snacks.bufdelete.other() end, desc = "Delete Other Buffers", },
 		{ "<S-h>", "<cmd>BufferLineCyclePrev<cr>", desc = "Prev Buffer" },
@@ -18,7 +17,6 @@ return {
 	},
 	opts = {
 		options = {
-      -- stylua: ignore
       close_command = function(n) Snacks.bufdelete(n) end,
 			diagnostics = "nvim_lsp",
       always_show_bufferline = false,
@@ -32,7 +30,6 @@ return {
 	},
 	config = function(_, opts)
 		require("bufferline").setup(opts)
-		-- Fix bufferline when restoring a session
 		vim.api.nvim_create_autocmd({ "BufAdd", "BufDelete" }, {
 			callback = function()
 				vim.schedule(function()

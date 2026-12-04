@@ -12,17 +12,14 @@ spec = importlib.util.spec_from_file_location("zen_reconcile", os.path.join(ZEN,
 zr = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(zr)
 
-
 @pytest.fixture
 def split(world, tmp_path):
     profile, checkout = world
     shutil.copytree(checkout.zen, tmp_path / "active")
     return profile, zp.Repo.at(str(tmp_path / "active")), checkout
 
-
 def by_ident(diffs):
     return {d.ident: d for d in diffs}
-
 
 def test_checkout_edit_marks_row_pending(split):
     profile, active, checkout = split
@@ -31,7 +28,6 @@ def test_checkout_edit_marks_row_pending(split):
     assert rows["test.pref"].extra["pending"] is True
     assert rows["general.autoScroll"].extra["pending"] is False
 
-
 def test_promote_writes_checkout_and_leaves_active(split):
     profile, active, checkout = split
     diffs, _ = zp.reconcile(profile, active, checkout)
@@ -39,13 +35,11 @@ def test_promote_writes_checkout_and_leaves_active(split):
     assert active.load("toolbar.json", {})["placements"]["nav-bar"] == ["urlbar-container", "back-button"]
     assert by_ident(zp.reconcile(profile, active, checkout)[0])["nav-bar"].extra["pending"] is True
 
-
 def test_ignore_in_checkout_is_pending_until_switch(split):
     profile, active, checkout = split
     diffs, _ = zp.reconcile(profile, active, checkout)
     zp.apply(profile, checkout, [zp.Action(by_ident(diffs)["test.pref"], "ignore")])
     assert by_ident(zp.reconcile(profile, active, checkout)[0])["test.pref"].extra["pending"] is True
-
 
 def test_read_only_reverts_without_checkout(split):
     profile, active, _ = split
@@ -55,7 +49,6 @@ def test_read_only_reverts_without_checkout(split):
     assert "test.pref" not in zp.read_prefs(profile.file("prefs.js"))
     with pytest.raises(ValueError, match="read-only"):
         zp.apply(profile, None, [zp.Action(by_ident(diffs)["test.pref"], "promote")])
-
 
 def run(app, *keys, select=None):
     async def go():
@@ -68,14 +61,12 @@ def run(app, *keys, select=None):
             await pilot.pause()
     asyncio.run(go())
 
-
 def test_tui_shows_pending_after_promote(split):
     profile, active, checkout = split
     app = zr.ReconcileApp(checkout, [profile], active=active)
     run(app, "p", "a", "y", "escape", select="test.pref")
     assert by_ident(app.diffs)["test.pref"].extra["pending"] is True
     assert "pending switch" in app.row_change(by_ident(app.diffs)["test.pref"])
-
 
 def test_tui_read_only_refuses_promote(split):
     profile, active, _ = split

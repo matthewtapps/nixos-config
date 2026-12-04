@@ -1,12 +1,3 @@
--- Obsidian-style transclusion for Neovim.
---
--- Renders `![[note]]`, `![[note#Heading]]` and `![[note#^block]]` embeds as
--- virtual lines below the embed line, styled to match render-markdown.nvim.
--- The raw `![[...]]` text is covered by a header overlay except when the
--- cursor is on that line (same anti-conceal philosophy as render-markdown), so
--- following the link stays trivial: put the cursor on the line and use
--- obsidian.nvim's smart action / `:Obsidian follow_link`.
-
 local resolve = require("transclude.resolve")
 local render = require("transclude.render")
 
@@ -14,20 +5,17 @@ local M = {}
 
 M.config = {
 	enabled = true,
-	max_lines = 40, -- cap per embed after composing nested content
-	max_depth = 3, -- how deep nested embeds recurse before showing a stub
-	hide_raw = true, -- overlay the header on the raw line when cursor is elsewhere
+	max_lines = 40,
+	max_depth = 3,
+	hide_raw = true,
 	border = "▏",
-	-- Embeds of these extensions are left alone (images belong to snacks.image
-	-- / obsidian.nvim, not us).
 	exclude = { "png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "pdf", "mp4", "mp3", "wav" },
 }
 
 local ns_lines = vim.api.nvim_create_namespace("transclude.lines")
 local ns_overlay = vim.api.nvim_create_namespace("transclude.overlay")
 
--- Per-buffer render state: mark_id → { title = chunks } for overlay management.
-local state = {} ---@type table<integer, { embeds: table<integer, { title: [string,string][] }>, overlays: table<integer, integer> }>
+local state = {}
 
 local excluded = {}
 local function is_excluded(name)
@@ -35,12 +23,6 @@ local function is_excluded(name)
 	return ext and excluded[ext:lower()] or false
 end
 
----Compose the virt_lines for one embed target, recursing into nested embeds.
----@param target string inside of `![[...]]`
----@param cur_path string file containing the embed
----@param depth integer
----@param visited table<string, boolean>
----@return [string,string][][] virt lines (without border prefixes)
 local function compose(target, cur_path, depth, visited)
 	local spec = resolve.parse(target)
 	local path = resolve.path_for(spec.name, cur_path)
@@ -62,10 +44,6 @@ local function compose(target, cur_path, depth, visited)
 	end
 
 	local display = spec.alias or (spec.name ~= "" and spec.name) or vim.fs.basename(path):gsub("%.md$", "")
-	-- At depth 0 the raw-line overlay already shows this header (and with the
-	-- cursor on the line, the raw ![[...]] is self-describing) — a title
-	-- virt_line would just duplicate it. Nested embeds have no overlay, so
-	-- they keep theirs.
 	local out = {}
 	if depth > 0 or not M.config.hide_raw then
 		out[1] = render.title(display, anchor)
@@ -81,7 +59,6 @@ local function compose(target, cur_path, depth, visited)
 			end
 		else
 			if not fence_state.in_code then
-				-- Obsidian hides block-id markers (`^abc123`) in preview; do the same.
 				line = line:gsub("%s+%^[%w%-]+%s*$", "")
 			end
 			out[#out + 1] = render.style_line(line, fence_state)
@@ -97,8 +74,6 @@ local function compose(target, cur_path, depth, visited)
 	return out
 end
 
----Usable text width for a buffer: narrowest window showing it, minus gutter
----(number/sign columns). Falls back to 80 when the buffer has no window yet.
 local function text_width(buf)
 	local width
 	for _, win in ipairs(vim.fn.win_findbuf(buf)) do
@@ -118,8 +93,6 @@ local function set_overlay(buf, mark_id, row)
 		return
 	end
 	local line = vim.api.nvim_buf_get_lines(buf, row, row + 1, false)[1] or ""
-	-- Pad the header to the raw line's full display width so no source text
-	-- peeks out past the overlay (works at any conceallevel).
 	local chunks = vim.deepcopy(embed.title)
 	local width = 0
 	for _, c in ipairs(chunks) do
@@ -137,7 +110,6 @@ local function set_overlay(buf, mark_id, row)
 	})
 end
 
----Re-evaluate which raw lines should be covered, based on cursor position.
 local function update_overlays(buf)
 	local st = state[buf]
 	if not st then
@@ -197,9 +169,6 @@ function M.render(buf)
 	update_overlays(buf)
 end
 
--- One long-lived timer per buffer. Restarting a pending timer just resets its
--- deadline, so debouncing never closes a handle that still has a callback in
--- flight — the handle is only closed once, when the buffer goes away.
 local timers = {}
 
 local function stop_timer(buf)
@@ -296,8 +265,6 @@ function M.setup(opts)
 			attach(ev.buf)
 		end,
 	})
-	-- Edits to any note invalidate the file index and re-render attached
-	-- buffers, so embeds track their sources.
 	vim.api.nvim_create_autocmd("BufWritePost", {
 		group = group,
 		pattern = "*.md",
@@ -307,8 +274,6 @@ function M.setup(opts)
 		group = group,
 		callback = render.define_highlights,
 	})
-	-- Wrapping is computed against window width, so layout changes need a
-	-- re-render of every visible attached buffer.
 	vim.api.nvim_create_autocmd({ "WinResized", "VimResized" }, {
 		group = group,
 		callback = function()
@@ -340,8 +305,6 @@ function M.setup(opts)
 		end,
 	})
 
-	-- Attach to markdown buffers that are already open (setup runs lazily on
-	-- the first markdown FileType, whose autocmd above may have already fired).
 	for _, buf in ipairs(vim.api.nvim_list_bufs()) do
 		if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].filetype:find("^markdown") then
 			attach(buf)

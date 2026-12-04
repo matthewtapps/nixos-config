@@ -1,14 +1,6 @@
-----------------
----- MONITORS --
-----------------
-
 local mon1 = "desc:Samsung Electric Company SAMSUNG 0x01000E00"
 
 hl.monitor({ output = mon1, mode = "2560x1440@59.95Hz", position = "0x0", scale = 2 })
-
---------------------------------
----- WINDOWS AND WORKSPACES ----
---------------------------------
 
 hl.workspace_rule({ workspace = "1", monitor = mon1, default = true })
 hl.workspace_rule({ workspace = "2", monitor = mon1 })
@@ -19,10 +11,6 @@ hl.workspace_rule({ workspace = "6", monitor = mon1 })
 hl.workspace_rule({ workspace = "7", monitor = mon1 })
 hl.workspace_rule({ workspace = "8", monitor = mon1 })
 hl.workspace_rule({ workspace = "9", monitor = mon1 })
-
----------------
----- INPUT ----
----------------
 
 hl.config({
     input = {
@@ -35,7 +23,7 @@ hl.config({
 
         natural_scroll = true,
 
-        sensitivity = 0, -- -1.0 - 1.0, 0 means no modification.
+        sensitivity = 0,
         accel_profile = "flat",
     },
 })

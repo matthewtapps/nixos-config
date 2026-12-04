@@ -4,17 +4,6 @@
   fetchFromGitHub,
 }:
 
-# Renderer for the Claude Code statusline. The matching plugin in
-# ~/.claude (claude-powerline@claude-powerline) is only the setup wizard;
-# this is the binary the statusLine command actually invokes on every paint.
-#
-# Pinned to main @ 28deff6, which package.json reports as 1.27.0 (the repo
-# does not push release tags). bin/claude-powerline does `import
-# '../dist/index.mjs'`; dist/ is gitignored and absent from package.json's
-# `files` allowlist, but buildNpmPackage's default install copies the
-# post-build working tree, so dist/ is included anyway. patchShebangs
-# rewrites `#!/usr/bin/env node` to this derivation's node, so the binary
-# carries its own runtime and works outside any project devshell.
 buildNpmPackage rec {
   pname = "claude-powerline";
   version = "1.27.0";

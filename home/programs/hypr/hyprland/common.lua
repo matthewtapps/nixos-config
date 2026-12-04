@@ -1,14 +1,6 @@
----------------------
----- MY PROGRAMS ----
----------------------
-
 local terminal = "ghostty"
 local fileManager = "luciole"
 local menu = "noctalia msg panel-toggle launcher"
-
--------------------
----- AUTOSTART ----
--------------------
 
 hl.on("hyprland.start", function()
     hl.exec_cmd("noctalia")
@@ -20,24 +12,11 @@ hl.on("workspace.created", function(ws)
     end
 end)
 
--------------------------------
----- ENVIRONMENT VARIABLES ----
--------------------------------
-
--- hl.env("QT_QPA_PLATFORM", "wayland;xcb")
--- hl.env("GDK_BACKEND", "wayland,ags,x11,*")
--- hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
 hl.env("XDG_SESSION_TYPE", "wayland")
 hl.env("XDG_SESSION_DESKTOP", "Hyprland")
 
--- Noctalia wraps Terminal=true desktop entries and plugin runInTerminal calls
--- in $TERMINAL, falling back to a built-in search when it is unset.
 hl.env("TERMINAL", terminal)
-
------------------------
----- LOOK AND FEEL ----
------------------------
 
 hl.config({
     general = {
@@ -46,11 +25,6 @@ hl.config({
         no_focus_fallback = true,
 
         border_size = 0,
-
-        -- col = {
-        --     active_border   = "rgb(a9b665)",
-        --     inactive_border = "rgb(665c54)",
-        -- },
 
         resize_on_border = false,
 
@@ -67,33 +41,21 @@ hl.config({
     },
 
     dwindle = {
-        preserve_split = true, -- You probably want this
+        preserve_split = true,
     },
 
     misc = {
-        force_default_wallpaper = 0, -- Set to 0 or 1 to disable the anime mascot wallpapers
-        disable_hyprland_logo = true, -- If true disables the random hyprland logo / anime girl background. :(
+        force_default_wallpaper = 0,
+        disable_hyprland_logo = true,
         disable_splash_rendering = true,
         focus_on_activate = false,
         middle_click_paste = false,
     },
 
-    -- cursor = {
-    --     no_hardware_cursors = true,
-    -- },
 })
 
----------------------
----- KEYBINDINGS ----
----------------------
-
--- The Lua API matches modifier names exactly; only ALT/MOD1 (not LALT) is
--- recognised. The old .conf parser matched substrings, so "LALT" there was
--- always just plain ALT anyway -- this is the same binding, not a change.
 local mainMod = "ALT"
 
--- keybind-cheatsheet reads these `description`s back out of `hyprctl binds -j`.
--- A bind without one is invisible there; add one whenever you add a bind.
 hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminal), { description = "terminal (" .. terminal .. ")" })
 hl.bind(mainMod .. " + Q", hl.dsp.window.close(), { description = "close window" })
 hl.bind(mainMod .. " + M", hl.dsp.exit(), { description = "exit Hyprland" })
@@ -112,12 +74,9 @@ hl.bind("SUPER + D", hl.dsp.exec_cmd("noctalia msg panel-toggle matt/taildrop:pa
 hl.bind("SUPER + SHIFT + D", hl.dsp.exec_cmd("taildrop-send --clipboard"), { description = "send clipboard via Taildrop" })
 hl.bind("ALT + TAB", hl.dsp.exec_cmd("noctalia msg window-switcher"), { description = "window switcher" })
 
--- Keybind cheatsheet (hold f/j + `/`, or + shift+`/` = "?"). kanata emits
--- ctrl+alt(+shift)+slash from the herdr layer; both open the floating sheet.
 hl.bind("CTRL + ALT + slash", hl.dsp.exec_cmd("keybind-cheatsheet toggle"), { description = "this cheatsheet" })
 hl.bind("CTRL + ALT + SHIFT + slash", hl.dsp.exec_cmd("keybind-cheatsheet toggle"), { description = "this cheatsheet" })
 
--- Sound
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("pactl set-sink-volume @DEFAULT_SINK@ +1%"), { locked = true, repeating = true, description = "volume up" })
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("pactl set-sink-volume @DEFAULT_SINK@ -1%"), { locked = true, repeating = true, description = "volume down" })
 hl.bind("XF86AudioMute", hl.dsp.exec_cmd("pactl set-sink-mute @DEFAULT_SINK@ toggle"), { locked = true, repeating = true, description = "mute output" })
@@ -128,7 +87,6 @@ hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true,
 hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl set 5%+"), { locked = true, repeating = true, description = "brightness up" })
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 5%-"), { locked = true, repeating = true, description = "brightness down" })
 
--- Move focus with mainMod + arrow keys
 hl.bind(mainMod .. " + left", hl.dsp.focus({ direction = "l" }), { description = "focus window left" })
 hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "r" }), { description = "focus window right" })
 hl.bind(mainMod .. " + up", hl.dsp.focus({ direction = "u" }), { description = "focus window up" })
@@ -147,41 +105,24 @@ hl.bind(mainMod .. " + SHIFT + j", hl.dsp.window.move({ direction = "d" }), { de
 hl.bind(mainMod .. " + a", hl.dsp.workspace.move({ monitor = "+1" }), { description = "workspace to next monitor" })
 hl.bind(mainMod .. " + f", hl.dsp.workspace.move({ monitor = "-1" }), { description = "workspace to previous monitor" })
 
--- Switch workspaces with mainMod + [0-9]
--- Move active window to a workspace with mainMod + SHIFT + [0-9]
 for i = 1, 9 do
     hl.bind(mainMod .. " + " .. i, hl.dsp.focus({ workspace = i }), { description = "focus workspace " .. i })
     hl.bind(mainMod .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = i }), { description = "window to workspace " .. i })
 end
 hl.bind(mainMod .. " + SHIFT + 0", hl.dsp.window.move({ workspace = 10 }), { description = "window to workspace 10" })
 
--- Example special workspace (scratchpad)
 hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("magic"), { description = "toggle scratchpad workspace" })
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }), { description = "window to scratchpad workspace" })
 
--- Scroll through existing workspaces with mainMod + scroll
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }), { description = "focus next workspace" })
 hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }), { description = "focus previous workspace" })
 
--- Move/resize windows with mainMod + LMB/RMB and dragging.
--- No opts flags: `window.drag`/`window.resize` are already bindm-equivalent --
--- they enter the mouse-bind mode on press and set releasePending so the release
--- ends the grab. Do NOT pass `drag = true`: that flag means "only fire on
--- release, and only if the pointer moved past drag_threshold", so the grab
--- would start on mouse-up and need a second click to drop. (`mouse = true`, as
--- in the upstream sample config, is not read by the Lua bind parser at all.)
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { description = "drag window (LMB)" })
 hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { description = "resize window (RMB)" })
 
--- Lid switch handling
 hl.bind("switch:on:Lid Switch", hl.dsp.dpms({ action = "off" }), { locked = true, description = "lid closed: displays off" })
 hl.bind("switch:off:Lid Switch", hl.dsp.dpms({ action = "on" }), { locked = true, description = "lid opened: displays on" })
 
---------------------------------
----- WINDOWS AND WORKSPACES ----
---------------------------------
-
--- Volume Control / Pavucontrol
 hl.window_rule({
     match = { class = "org.pulseaudio.pavucontrol" },
     float = true,
@@ -189,7 +130,6 @@ hl.window_rule({
     move = { "monitor_w-window_w-40", 75 },
 })
 
--- Luciole
 hl.window_rule({
     match = { class = "dev.noctalia.luciole" },
     float = true,
@@ -197,7 +137,6 @@ hl.window_rule({
     move = { "monitor_w-window_w-100", "monitor_h-window_w-100" },
 })
 
--- Network Editor
 hl.window_rule({
     match = { class = "nm-connection-editor" },
     float = true,
@@ -205,7 +144,6 @@ hl.window_rule({
     move = { "monitor_w-window_w-40", 75 },
 })
 
--- Overskride (Bluetooth)
 hl.window_rule({
     match = { class = "io.github.kaii_lb.Overskride" },
     float = true,
@@ -213,14 +151,12 @@ hl.window_rule({
     move = { "monitor_w-window_w-40", 75 },
 })
 
--- Btop
 hl.window_rule({
     match = { class = "ghostty-btop" },
     float = true,
     size = { 1000, 800 },
 })
 
--- Keybind cheatsheet
 hl.window_rule({
     match = { class = "cheatsheet" },
     float = true,
@@ -228,7 +164,6 @@ hl.window_rule({
     center = true,
 })
 
--- GCS
 hl.window_rule({
     match = { class = "GCS" },
     float = false,
@@ -239,11 +174,8 @@ hl.window_rule({
     size = { 600, 1000 },
 })
 
--- Sound desk: the strip tiles under the window it opens beside, 214 px high.
--- Tiled windows ignore size rules, and an exact resize of a bottom window
--- sizes the one above it, so this sets the split ratio instead.
 local DESK_H = 214
-local GAP = 20 -- general.gaps_in
+local GAP = 20
 hl.on("window.open", function(w)
     if w.class ~= "sound-desk" or w.title ~= "Sound desk" or w.floating then return end
     local sel = "address:" .. w.address
@@ -260,7 +192,6 @@ hl.on("window.open", function(w)
             break
         end
     end
-    -- The split opens at 50/50, and the ratio sizes the top window out of 2.
     local node = 2 * w.size.y + 2 * GAP
     hl.dispatch(hl.dsp.layout(string.format("splitratio %.4f exact", 2 * (1 - (DESK_H + GAP) / node))))
 end)
@@ -271,13 +202,11 @@ hl.window_rule({
     center = true,
 })
 
--- TUI Combat Tracker
 hl.window_rule({
     match = { class = "gurps-combat-tracker", title = "Import.*" },
     float = true,
 })
 
--- JMeter and DataGrip popup windows
 hl.window_rule({
     match = { class = "Apache JMeter", title = "win.*" },
     float = true,
@@ -289,7 +218,6 @@ hl.window_rule({
     no_focus = true,
 })
 
--- Zathura PDF viewer
 hl.window_rule({
     match = { class = "org.pwmt.zathura" },
     float = true,
@@ -297,8 +225,6 @@ hl.window_rule({
     center = true,
 })
 
--- MapleStory binds Alt (jump) with arrows and numbers, which collide with
--- mainMod; swap to SUPER while it has focus. Any bind here restores mainMod.
 hl.define_submap("game", "reset", function()
     for i = 1, 9 do
         hl.bind("SUPER + " .. i, hl.dsp.focus({ workspace = i }), { description = "focus workspace " .. i .. " (in game)" })
@@ -312,18 +238,10 @@ hl.on("window.active", function(w)
     end
 end)
 
--- YouTube in Zen Browser - full opacity
 hl.window_rule({
     match = { title = ".*(YouTube).*(Zen).*" },
     opacity = "1 override",
 })
-
--- -----------------------------------------------------
--- ▄▀█ █▄░█ █ █▀▄▀█ ▄▀█ ▀█▀ █ █▀█ █▄░█
--- █▀█ █░▀█ █ █░▀░█ █▀█ ░█░ █ █▄█ █░▀█
---
--- name "Optimized"
--- -----------------------------------------------------
 
 hl.config({
     animations = {

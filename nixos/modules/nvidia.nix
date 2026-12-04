@@ -16,7 +16,7 @@
       powerManagement.finegrained = false;
       nvidiaSettings = true;
       package = config.boot.kernelPackages.nvidiaPackages.production;
-      forceFullCompositionPipeline = false; # Better for gaming performance
+      forceFullCompositionPipeline = false;
     };
 
     graphics = {
@@ -39,11 +39,9 @@
     };
   };
 
-  # Kernel parameters for better gaming performance
   boot.kernelParams = [
     "nvidia-drm.modeset=1"
     "nvidia.NVreg_PreserveVideoMemoryAllocations=1"
-    # GSP firmware hangs (Xid 119) wedge the GPU until reboot on karsa.
     "nvidia.NVreg_EnableGpuFirmware=0"
   ];
 

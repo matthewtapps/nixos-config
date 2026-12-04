@@ -14,8 +14,6 @@ in
 {
   imports = [ inputs.zen-browser.homeModules.beta ];
 
-  # Zen creates the group database on first run, so this applies from the
-  # second switch on, like the pins.
   home.activation.zen-profile-group = lib.hm.dag.entryAfter [ "writeBoundary" ] (
     let
       db = "${config.programs.zen-browser.configPath}/Profile Groups/${zen.storeId}.sqlite";
@@ -39,8 +37,6 @@ in
     ''
   );
 
-  # zen-reconcile diffs live shortcuts against this. Zen's file marks no
-  # user edits, so the baseline is the state right after declared ones apply.
   home.activation.zen-shortcuts-baseline = lib.hm.dag.entryAfter (map (n: "zen-browser-${n}") (
     builtins.attrNames config.programs.zen-browser.profiles
   )) (
@@ -62,8 +58,6 @@ in
     '') (builtins.attrValues config.programs.zen-browser.profiles)
   );
 
-  # zen-reconcile diffs against this copy, so checkout edits that are not
-  # switched yet do not count as live drift.
   home.file.${activeRel}.source = lib.fileset.toSource {
     root = ./.;
     fileset = lib.fileset.fileFilter (f: f.hasExt "json") ./.;
@@ -93,7 +87,6 @@ in
   programs.zen-browser = {
     enable = true;
     unwrappedPackage = import ./zen-patched.nix { inherit pkgs inputs; };
-    # Bitwarden and 1Password own logins, cards and addresses.
     policies = {
       PasswordManagerEnabled = false;
       OfferToSaveLogins = false;

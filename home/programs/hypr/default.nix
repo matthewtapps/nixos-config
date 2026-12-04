@@ -19,15 +19,11 @@ in
     screencopy:force_shm = 1
   '';
 
-  # Real Lua config files, symlinked as-is. Hyprland's package.path is
-  # "<configdir>/?.lua", so these are reachable as `lua.<name>`.
   xdg.configFile."hypr/lua" = {
     source = ./hyprland;
     recursive = true;
   };
 
-  # X11 and Wine Wayland never repeat modifiers; MapleStory needs held Ctrl/Alt
-  # to repeat like Windows. Enabled through kb_options in the host configs.
   xdg.configFile."xkb/rules/evdev".text = ''
     ! include %S/evdev
     ! option = symbols
@@ -42,9 +38,6 @@ in
     };
   '';
 
-  # lua-language-server picks up Hyprland's generated `hl` API stubs. Home
-  # Manager only writes this itself when it manages the package, which it
-  # doesn't here (the NixOS module owns Hyprland).
   xdg.configFile."hypr/.luarc.json".text = builtins.toJSON {
     workspace.library = [ "${hyprlandPkg}/share/hypr/stubs" ];
     diagnostics.globals = [ "hl" ];

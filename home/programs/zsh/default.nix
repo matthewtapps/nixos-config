@@ -6,7 +6,6 @@
   ...
 }:
 {
-  # PATH additions (shell-agnostic).
   home.sessionPath = [
     "$HOME/.local/scripts"
     "$HOME/.local/bin"
@@ -32,8 +31,6 @@
     enableZshIntegration = true;
   };
 
-  # fzf: Ctrl-T file picker, Alt-C cd. Ctrl-R is owned by atuin, so drop fzf's
-  # competing history widget.
   programs.fzf = {
     enable = true;
     enableZshIntegration = true;
@@ -42,10 +39,6 @@
 
   programs.starship = {
     enable = true;
-    # starship's `init` bakes the first `starship` on PATH into its prompt hooks,
-    # which is the mutable ~/.local/state/nix/profile/bin copy. A switch rebuilds
-    # that profile and dangles the symlink, breaking the prompt. initContent below
-    # re-adds the init with the immutable store path resolving first.
     enableZshIntegration = false;
     settings = {
       add_newline = false;
@@ -119,9 +112,6 @@
     enable = true;
     enableCompletion = true;
 
-    # The only two plugins: fish-style ghost text + CLI syntax highlighting.
-    # Both are the canonical zsh-users plugins, wired natively by home-manager
-    # (no oh-my-zsh / zinit / antigen framework).
     autosuggestion = {
       enable = true;
       strategy = [
@@ -156,7 +146,6 @@
       aliases = "alias";
     };
 
-    # Interactive setup + functions. `@DEVICE@` is baked in for nixswitch.
     initContent = lib.mkMerge [
       (builtins.replaceStrings [ "@DEVICE@" ] [ device ] (builtins.readFile ./config.zsh))
       (lib.mkOrder 1000 ''

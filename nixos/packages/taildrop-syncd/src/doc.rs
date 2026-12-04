@@ -5,8 +5,6 @@ use std::path::{Path, PathBuf};
 
 pub const HISTORY_LIMIT: usize = 10;
 
-/// `lamport` paired with `origin` is a total order every device computes
-/// identically, so merges need no coordinator and no agreed wall clock.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Doc {
     pub text: String,
@@ -61,7 +59,6 @@ impl Store {
         &self.history
     }
 
-    /// A local edit always wins against everything seen so far.
     pub fn edit(&mut self, text: String) -> Doc {
         let next = Doc { text, lamport: self.doc.lamport + 1, origin: self.origin.clone() };
         self.replace(next);
@@ -95,8 +92,6 @@ fn read_json<T: for<'de> Deserialize<'de>>(path: &Path) -> Option<T> {
     serde_json::from_slice(&fs::read(path).ok()?).ok()
 }
 
-/// Writes through a temp file so a crash mid-write cannot leave a truncated
-/// document behind.
 fn write_json<T: Serialize>(path: &Path, value: &T) {
     let Ok(bytes) = serde_json::to_vec(value) else { return };
     let temp = path.with_extension("tmp");

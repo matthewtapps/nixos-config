@@ -1,7 +1,3 @@
---!nonstrict
--- Bridges the local taildrop-syncd over SSE and owns every outbound send, so a
--- transfer and its notification outlive the panel that started it.
-
 local TICK_MS = 5000
 local TARGET_REFRESH_TICKS = 6
 
@@ -28,7 +24,6 @@ local function connect()
   end
 
   stream = noctalia.httpStream({ url = `{base()}/events` }, function(line)
-    -- Heartbeats arrive as ": keepalive" comments and carry no payload.
     local payload = line:match("^data: (.*)$")
     if not payload then
       return
@@ -76,7 +71,6 @@ local function scanDownloads()
     current[name] = true
   end
 
-  -- Without this guard every file already on disk notifies at startup.
   if seenDownloads then
     local arrived = {}
     for name in pairs(current) do
@@ -119,7 +113,6 @@ local function sendText(text, target)
     return
   end
 
-  -- runAsync has no stdin, so text reaches `file cp` as a real file.
   local path = `{dir}/note-{noctalia.formatTime("%Y%m%d-%H%M%S")}.txt`
   local ok, err = noctalia.writeFile(path, text)
   if not ok then

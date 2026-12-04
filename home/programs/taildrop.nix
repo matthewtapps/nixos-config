@@ -1,13 +1,11 @@
 { config, pkgs, ... }:
 
 let
-  # %h is the systemd specifier for the home directory; ExecStart gets no shell.
   downloadDir = "%h/Downloads/taildrop";
   queueFile = "\${XDG_RUNTIME_DIR:-/tmp}/taildrop-queue";
 
   syncd = pkgs.callPackage ../../nixos/packages/taildrop-syncd { };
 
-  # NUL separates the queue because a filename may contain a newline.
   taildrop-send = pkgs.writeShellApplication {
     name = "taildrop-send";
     runtimeInputs = [
@@ -22,8 +20,6 @@ let
       queue="${queueFile}"
       : > "$queue"
 
-      # The send is asynchronous, so staging cannot be cleaned on the way out.
-      # TMPDIR here is disk-backed and survives reboots, so it grows without this.
       base="''${TMPDIR:-/tmp}"
       find "$base" -maxdepth 1 -name 'taildrop-*' -type d -mtime +1 -exec rm -rf {} + 2>/dev/null || true
 
@@ -61,7 +57,6 @@ let
         *)
           for path in "$@"; do
             if [ -d "$path" ]; then
-              # `tailscale file cp` refuses directories, so they travel as an archive.
               archive="$stage/$(basename "$path")-$stamp.tar.gz"
               tar -czf "$archive" -C "$(dirname "$path")" "$(basename "$path")"
               enqueue "$archive"
@@ -98,8 +93,6 @@ in
     Install.WantedBy = [ "default.target" ];
   };
 
-  # --loop blocks in a long poll against the local tailscaled; a timer in its
-  # place would leave files in the inbox until the next tick.
   systemd.user.services.taildrop-receive = {
     Unit = {
       Description = "Receive Taildrop files as they arrive";
@@ -114,8 +107,6 @@ in
     Install.WantedBy = [ "default.target" ];
   };
 
-  # Luciole lists executables in this folder under the right-click Scripts
-  # menu and passes the selection as arguments.
   home.file.".local/share/luciole/scripts/Send via Taildrop".source =
     "${taildrop-send}/bin/taildrop-send";
 }

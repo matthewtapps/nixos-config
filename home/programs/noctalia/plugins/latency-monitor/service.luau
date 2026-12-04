@@ -1,7 +1,3 @@
---!nonstrict
--- Pings every configured host on an interval, keeps a rolling 65 minute sample
--- window, and publishes per-host averages plus the host the bar should show.
-
 local WINDOW_SECONDS = 65 * 60
 local SPARK_POINTS = 60
 local STATUS_RANK = { unknown = 0, good = 1, warning = 2, critical = 3 }
@@ -12,8 +8,6 @@ local function trim(text)
   return (text:gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
--- The address reaches ping through /bin/sh, so drop everything that is not a
--- hostname or IP character before it gets there.
 local function sanitize(address)
   return (address:gsub("[^%w%.%:%-]", ""))
 end
@@ -84,8 +78,6 @@ local function hostStatus(host, avg10, avg30, avg60)
   return statusFor(avg60)
 end
 
--- ui.graph wants values in 0..1, so scale against the window peak. The 1 ms
--- floor keeps an all-zero window from dividing by zero.
 local function sparkline(host)
   local first = math.max(1, #host.samples - SPARK_POINTS + 1)
   local peak = 1

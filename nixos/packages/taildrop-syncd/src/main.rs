@@ -1,6 +1,3 @@
-//! Peer-to-peer sync daemon for one shared text buffer across a tailnet.
-//! Each device runs one; the Noctalia plugin talks to it over localhost.
-
 mod doc;
 mod http;
 mod peers;
@@ -80,8 +77,6 @@ fn main() {
         port,
     });
 
-    // The host firewall trusts tailscale0 alone and default-denies the rest, so
-    // binding everything still leaves only the tailnet and loopback reachable.
     let bind = SocketAddr::new(IpAddr::V4(Ipv4Addr::UNSPECIFIED), port);
     let listener = match TcpListener::bind(bind) {
         Ok(listener) => listener,
@@ -163,7 +158,6 @@ fn handle(shared: Arc<Shared>, mut stream: TcpStream) {
             http::respond_json(&mut stream, 200, &body);
         }
 
-        // Everything below mutates or exposes local state, so it stays on loopback.
         _ if !local => http::respond_text(&mut stream, 403, "loopback only"),
 
         ("POST", "/doc") => match serde_json::from_slice::<EditRequest>(&request.body) {
@@ -210,7 +204,6 @@ fn handle(shared: Arc<Shared>, mut stream: TcpStream) {
     }
 }
 
-/// The heartbeat is what makes a dead subscriber detectable without polling.
 fn serve_events(shared: Arc<Shared>, mut stream: TcpStream) {
     let _ = stream.set_read_timeout(None);
     if !http::begin_event_stream(&mut stream) {
@@ -254,8 +247,6 @@ fn broadcast(shared: &Arc<Shared>, current: &Doc) {
     shared.subscribers.lock().unwrap().retain(|(_, sender)| sender.send(payload.clone()).is_ok());
 }
 
-/// A failed push is never retried; the pull in peer_loop is what catches an
-/// unreachable peer up.
 fn fan_out(shared: Arc<Shared>, current: Doc) {
     thread::spawn(move || {
         let targets: Vec<Peer> = shared.peers.lock().unwrap().iter().filter(|p| p.online).cloned().collect();
@@ -272,8 +263,6 @@ fn fan_out(shared: Arc<Shared>, current: Doc) {
     });
 }
 
-/// Merging the reply is how a device that pushed a losing revision learns the
-/// winner in the same round trip.
 fn absorb(shared: &Arc<Shared>, response: &[u8]) {
     let Ok(theirs) = serde_json::from_slice::<Doc>(response) else { return };
     let (accepted, current) = {
@@ -285,8 +274,6 @@ fn absorb(shared: &Arc<Shared>, response: &[u8]) {
     }
 }
 
-/// Pulling from a peer that just came back is what closes the gap after either
-/// side was offline.
 fn peer_loop(shared: Arc<Shared>) {
     let mut known: Vec<Peer> = Vec::new();
     let pinned = std::env::var("TAILDROP_SYNCD_PEERS").ok();

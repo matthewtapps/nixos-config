@@ -30,7 +30,6 @@ let
       name = "${user}-password";
       value = {
         sopsFile = ../../secrets/users.yaml;
-        # Decrypt before user creation so hashedPasswordFile can read it.
         neededForUsers = true;
       };
     }) users
@@ -40,11 +39,9 @@ in
 {
   users.users = userConfigs;
 
-  # Passwords come only from the sops secrets above; passwd changes do not persist.
   users.mutableUsers = false;
 
   sops.secrets = passwordSecrets;
 
-  # Enable zsh system-wide so it's a valid login shell (adds it to /etc/shells).
   programs.zsh.enable = true;
 }

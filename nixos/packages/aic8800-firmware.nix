@@ -20,10 +20,6 @@ stdenvNoCC.mkDerivation {
   installPhase = ''
     runHook preInstall
 
-    # Install firmware files directly into lib/firmware/ (no subdirectory).
-    # The driver uses request_firmware() with bare filenames when
-    # CONFIG_USE_FW_REQUEST=y, so the kernel firmware loader needs to find
-    # them at the root of the firmware search path.
     mkdir -p $out/lib/firmware
     cp -rv src/USB/driver_fw/fw/aic8800DC/* $out/lib/firmware/
     cp -rv src/USB/driver_fw/fw/aic8800D80/* $out/lib/firmware/

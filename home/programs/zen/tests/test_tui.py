@@ -9,7 +9,6 @@ spec = importlib.util.spec_from_file_location("zen_reconcile", os.path.join(ZEN,
 zr = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(zr)
 
-
 def run(app, *keys, select=None):
     async def go():
         async with app.run_test() as pilot:
@@ -21,13 +20,11 @@ def run(app, *keys, select=None):
             await pilot.pause()
     asyncio.run(go())
 
-
 def test_promote_then_apply(world):
     profile, repo = world
     app = zr.ReconcileApp(repo, [profile])
     run(app, "p", "a", "y", "escape", select="test.pref")
     assert repo.load("settings/shared.json", {})["test.pref"] is True
-
 
 def test_target_toggle_writes_profile_file(world):
     profile, repo = world
@@ -35,13 +32,11 @@ def test_target_toggle_writes_profile_file(world):
     run(app, "p", "up", "t", "a", "y", "escape", select="test.pref")
     assert repo.load("settings/personal.json", {})["test.pref"] is True
 
-
 def test_apply_declined_writes_nothing(world):
     profile, repo = world
     app = zr.ReconcileApp(repo, [profile])
     run(app, "p", "a", "n", select="test.pref")
     assert "test.pref" not in repo.load("settings/shared.json", {})
-
 
 def test_apply_with_corrupt_repo_json_shows_message(world):
     profile, repo = world
@@ -63,7 +58,6 @@ def test_apply_with_corrupt_repo_json_shows_message(world):
     assert seen["marks"]
     assert "test.pref" not in repo.load("settings/shared.json", {})
 
-
 def test_queued_revert_keeps_mark(world):
     profile, repo = world
     os.symlink(f"127.0.0.2:+{os.getpid()}", profile.file("lock"))
@@ -72,7 +66,6 @@ def test_queued_revert_keeps_mark(world):
     assert ("setting", "test.pref") in app.marks
     assert "test.pref" in open(profile.file("prefs.js")).read()
 
-
 def test_unreadable_profile_shows_note(world):
     profile, repo = world
     with open(profile.file("places.sqlite"), "wb") as f:
@@ -80,7 +73,6 @@ def test_unreadable_profile_shows_note(world):
     app = zr.ReconcileApp(repo, [profile])
     run(app)
     assert any("could not read profile" in n for n in app.notes)
-
 
 def test_mark_is_visible(world):
     profile, repo = world

@@ -1,7 +1,3 @@
---!nonstrict
-
--- The multiline input reshapes its whole text on the UI thread every keystroke,
--- so past this size the shell lags and the buffer is shown read-only instead.
 local LARGE_BYTES = 4096
 local PREVIEW_LINES = 40
 local PREVIEW_CHARS = 3000
@@ -126,7 +122,6 @@ local function editorView()
   return ui.column({ flexGrow = 1, gap = 8, align = "stretch" }, {
     header(),
     ui.input({
-      -- The rev reseeds the uncontrolled input when a peer's revision lands.
       key = `editor-{editorRev}`,
       value = buffer,
       multiline = true,
@@ -321,7 +316,6 @@ end
 
 noctalia.state.watch("taildrop.doc", function(value)
   doc = value
-  -- Without the dirty check a peer's revision overwrites text mid-type.
   if value and not dirty and value.text ~= buffer then
     buffer = value.text
     editorRev += 1

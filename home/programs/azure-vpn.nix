@@ -5,7 +5,6 @@
 }:
 
 {
-  # Create desktop entry for the application launcher
   xdg.desktopEntries.azure-vpn = {
     name = "Azure VPN Client";
     comment = "Microsoft Azure VPN Client";
@@ -20,7 +19,6 @@
     startupNotify = true;
   };
 
-  # Optional: Add shell aliases for command line usage
   programs.zsh.shellAliases = lib.mkIf config.programs.zsh.enable {
     azurevpn = "microsoft-azurevpnclient";
     avpn = "microsoft-azurevpnclient";

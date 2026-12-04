@@ -1,6 +1,4 @@
--- home/programs/neovim/nvim/lua/plugins/core.lua
 return {
-	-- Colorscheme
 	{
 		"neanias/everforest-nvim",
 		priority = 1000,
@@ -32,11 +30,9 @@ return {
 		end,
 	},
 
-	-- Essential utilities
 	{ "nvim-lua/plenary.nvim" },
 	{ "nvim-tree/nvim-web-devicons" },
 
-	-- Autopairs
 	{
 		"windwp/nvim-autopairs",
 		event = "InsertEnter",
@@ -45,7 +41,6 @@ return {
 		end,
 	},
 
-	-- Git signs
 	{
 		"lewis6991/gitsigns.nvim",
 		config = function()

@@ -1,18 +1,15 @@
--- Setup cmp capabilities
 local capabilities = vim.lsp.protocol.make_client_capabilities()
 local ok, cmp_nvim_lsp = pcall(require, "cmp_nvim_lsp")
 if ok then
 	capabilities = cmp_nvim_lsp.default_capabilities(capabilities)
 end
 
--- Configure individual LSP servers with capabilities
 vim.lsp.config("nixd", {
 	capabilities = capabilities,
 	cmd = { "nixd" },
 	filetypes = { "nix" },
 	root_markers = { "flake.nix", ".git" },
 })
-
 
 vim.lsp.config("lua_ls", {
 	capabilities = capabilities,
@@ -34,7 +31,6 @@ vim.lsp.config("lua_ls", {
 	end,
 	settings = { Lua = {} },
 })
-
 
 vim.lsp.config("ts_ls", { capabilities = capabilities })
 vim.lsp.config("terraformls", { capabilities = capabilities })
@@ -89,12 +85,10 @@ vim.lsp.config("ruff", { capabilities = capabilities })
 vim.lsp.config("yamlls", { capabilities = capabilities })
 vim.lsp.config("tailwindcss", { capabilities = capabilities })
 
--- Set up LSP keymaps on attach
 vim.api.nvim_create_autocmd("LspAttach", {
 	callback = function(args)
 		local bufnr = args.buf
 
-		-- Don't attach LSP to oil buffers (oil:// URI scheme causes errors)
 		if vim.bo[bufnr].filetype == "oil" then
 			vim.lsp.buf_detach_client(bufnr, args.data.client_id)
 			return
@@ -103,13 +97,11 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		local client = vim.lsp.get_client_by_id(args.data.client_id)
 		local opts = { buffer = bufnr }
 
-		-- Disable LSP formatting in favor of conform.nvim if you use it
 		if client then
 			client.server_capabilities.documentFormattingProvider = false
 			client.server_capabilities.documentRangeFormattingProvider = false
 		end
 
-		-- Keymaps
 		vim.keymap.set("n", "<leader>li", "<cmd>LspInfo<cr>", { buffer = bufnr, desc = "LSP Info" })
 		vim.keymap.set("n", "K", vim.lsp.buf.hover, opts)
 		vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, opts)
@@ -118,7 +110,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
 	end,
 })
 
--- Enable the LSP servers
 vim.lsp.enable({
 	"lua_ls",
 	"nixd",

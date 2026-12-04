@@ -8,7 +8,6 @@
 {
   imports = [ (modulesPath + "/installer/scan/not-detected.nix") ];
 
-  # hpsa drives the P420i; without it the logical drive never appears as /dev/sd*.
   boot.initrd.availableKernelModules = [
     "hpsa"
     "uhci_hcd"

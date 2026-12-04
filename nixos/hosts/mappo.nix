@@ -11,16 +11,10 @@
     ../modules/luciole.nix
     ../modules/networkmanager.nix
     ../modules/steam.nix
-    # ../modules/azure-vpn.nix
     ../modules/avahi.nix
     ../modules/laptop.nix
     ../modules/deploy-target.nix
   ];
-
-  # programs.azure-vpn = {
-  #   enable = true;
-  #   users = [ "matt" ];
-  # };
 
   boot.loader = {
     efi.canTouchEfiVariables = true;
@@ -67,8 +61,6 @@
       openssl
       bun
       gcc
-      # The nixpkgs build would disagree with the activate binary this flake
-      # bakes into every deploy target.
       inputs.deploy-rs.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
   };
@@ -85,8 +77,6 @@
 
   boot.resumeDevice = "/dev/disk/by-uuid/e5e7e0a0-46af-4a36-9c2a-936bcf0f0660";
 
-  # NFC chip declared in ACPI but not physically present (or broken) — driver
-  # spins in an interrupt loop causing ~80% load on one core at boot.
   boot.blacklistedKernelModules = [ "nxp-nci" "nxp-nci-i2c" ];
   hardware.sensor.iio.enable = false;
 
@@ -103,6 +93,5 @@
     openFirewall = true;
   };
 
-  # Don't delete
   system.stateVersion = "24.05";
 }

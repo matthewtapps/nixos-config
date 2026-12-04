@@ -1,5 +1,3 @@
-# Update your nixos/packages/azure-vpn.nix to just be the direct binary:
-
 {
   lib,
   stdenv,

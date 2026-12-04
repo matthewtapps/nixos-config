@@ -1,6 +1,3 @@
-# Taildrop send plus a text buffer shared across the tailnet. The buffer lives
-# in taildrop-syncd; this plugin is a view onto it over localhost.
-
 id = "matt/taildrop"
 name = "Taildrop"
 version = "1.0.0"

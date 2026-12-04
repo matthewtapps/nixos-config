@@ -1,7 +1,3 @@
---!nonstrict
--- Bar view of the latency service: one glyph plus the display host's 10 minute
--- average, tinted by status, with every host's windowed averages in the tooltip.
-
 local display = nil
 local hasTooltip = false
 

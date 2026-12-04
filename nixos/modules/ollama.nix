@@ -2,7 +2,7 @@
 {
   services.ollama = {
     enable = true;
-    host = "0.0.0.0";  # Listen on all interfaces
+    host = "0.0.0.0";
     port = 11434;
   };
 

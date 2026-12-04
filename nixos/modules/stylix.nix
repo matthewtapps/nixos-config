@@ -3,19 +3,16 @@
   stylix = {
     enable = true;
 
-    # Set your theme
     base16Scheme = "${pkgs.base16-schemes}/share/themes/everforest-dark-soft.yaml";
 
     polarity = "dark";
 
-    # Cursor configuration
     cursor = {
       package = pkgs.simp1e-cursors;
       name = "Simp1e Cursors";
       size = 22;
     };
 
-    # Fonts configuration
     fonts = {
       serif = {
         package = pkgs.geist-font;
@@ -41,7 +38,6 @@
       };
     };
 
-    # Auto-enable for all supported applications
     targets = {
       gtk.enable = true;
       qt.enable = true;

@@ -1,20 +1,8 @@
-# Standalone ahvi-aware `claude` launchers: the single source of the ahvi MCP
-# endpoint shape and the wrapper that loads it via `--mcp-config`.
-#
-# Imported by home/programs/claude-code.nix (the installed `claude` / `cclaude`).
-#
-# Claude Code does not read `mcpServers` from settings.json; MCP servers are
-# loaded from ~/.claude.json (volatile) or files passed via `--mcp-config`. We
-# use the latter so the ahvi registration is declarative and non-volatile.
 { pkgs }:
 let
   lib = pkgs.lib;
   claude-code = pkgs.callPackage ./claude-code.nix { };
 
-  # ahvi exposes two ports per instance: OTLP/HTTP ingest (telemetry in) and a
-  # query-API port (should_sample veto + the MCP feedback server).
-  #   work server:     otlp 8421, api 8420
-  #   personal server: otlp 8431, api 8430
   mkEndpoints =
     ahviHost:
     let

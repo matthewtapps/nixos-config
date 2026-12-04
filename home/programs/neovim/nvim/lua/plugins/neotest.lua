@@ -10,10 +10,6 @@ return {
   },
 
   opts = {
-    -- Can be a list of adapters like what neotest expects,
-    -- or a list of adapter names,
-    -- or a table of adapter names, mapped to adapter configs.
-    -- The adapter will then be automatically loaded with the config.
     adapters = {
       ["neotest-jest"] = {
         jestCommand =
@@ -54,7 +50,6 @@ return {
     vim.diagnostic.config({
       virtual_text = {
         format = function(diagnostic)
-          -- Replace newline and tab characters with space for more compact diagnostics
           local message = diagnostic.message:gsub("\n", " "):gsub("\t", " "):gsub("%s+", " "):gsub("^%s+", "")
           return message
         end,
@@ -63,8 +58,6 @@ return {
 
     if has_plugin("trouble.nvim") then
       opts.consumers = opts.consumers or {}
-      -- Refresh and auto close trouble after running tests
-      ---@type neotest.Consumer
       opts.consumers.trouble = function(client)
         client.listeners.results = function(adapter_id, results, partial)
           if partial then
@@ -123,7 +116,6 @@ return {
 
     require("neotest").setup(opts)
   end,
-  -- stylua: ignore
   keys = {
     { "<leader>t",  "",                                                                                 desc = "+test" },
     { "<leader>tt", function() require("neotest").run.run(vim.fn.expand("%")) end,                      desc = "Run File" },

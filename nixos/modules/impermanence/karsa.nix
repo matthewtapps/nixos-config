@@ -69,10 +69,9 @@
   };
   fileSystems."/persist".neededForBoot = true;
 
-  programs.fuse.userAllowOther = true; # requied for home-manager impermanence
+  programs.fuse.userAllowOther = true;
 
   security.sudo.extraConfig = ''
-    # rollback results in sudo lectures after each reboot
     Defaults lecture = never
   '';
 }
