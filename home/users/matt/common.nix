@@ -185,9 +185,6 @@
     dart-sass
     fd
     dconf
-    hyprshot
-    wf-recorder
-    slurp
     playerctl
     pavucontrol
     overskride

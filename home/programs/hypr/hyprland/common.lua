@@ -30,7 +30,6 @@ end)
 hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
 hl.env("XDG_SESSION_TYPE", "wayland")
 hl.env("XDG_SESSION_DESKTOP", "Hyprland")
-hl.env("HYPRSHOT_DIR", "screenshots/")
 
 -- Noctalia wraps Terminal=true desktop entries and plugin runInTerminal calls
 -- in $TERMINAL, falling back to a built-in search when it is unset.
@@ -104,8 +103,8 @@ hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(menu), { description = "app launc
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo(), { description = "pseudo-tile window (dwindle)" })
 hl.bind(mainMod .. " + V", hl.dsp.layout("togglesplit"), { description = "toggle split direction (dwindle)" })
 hl.bind("SUPER + L", hl.dsp.exec_cmd("noctalia msg session lock"), { description = "lock screen" })
-hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("hyprshot -z -m region"), { description = "screenshot a region" })
-hl.bind("SUPER + SHIFT + A", hl.dsp.exec_cmd("record-region-toggle"), { description = "screen-record a region (toggle)" })
+hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("noctalia msg screenshot-region"), { description = "screenshot a region" })
+hl.bind("SUPER + SHIFT + A", hl.dsp.exec_cmd("noctalia msg plugin noctalia/screen_recorder:service all toggle"), { description = "screen-record a region (toggle)" })
 hl.bind(mainMod .. " + X", hl.dsp.window.fullscreen(), { description = "fullscreen window" })
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("noctalia msg panel-toggle control-center"), { description = "control centre" })
 hl.bind("SUPER + V", hl.dsp.exec_cmd("noctalia msg panel-toggle clipboard"), { description = "clipboard history" })
@@ -317,12 +316,6 @@ end)
 hl.window_rule({
     match = { title = ".*(YouTube).*(Zen).*" },
     opacity = "1 override",
-})
-
--- hyprshot -z freezes the screen with a hyprpicker layer
-hl.layer_rule({
-    match = { namespace = "^hyprpicker$" },
-    no_anim = true,
 })
 
 -- -----------------------------------------------------

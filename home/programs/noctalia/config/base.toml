@@ -25,6 +25,9 @@ clipboard_auto_paste = "off"
 enabled = true
 speed = 1.0
 
+[shell.screenshot]
+directory = "~/Pictures/screenshots"
+
 [shell.panel]
 transparency_mode = "solid"
 borders = true
