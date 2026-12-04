@@ -45,5 +45,8 @@
   programs.hyprland = {
     enable = true;
     xwayland.enable = true;
+    # Matches the package default so cache.nixos.org has the build; the module
+    # otherwise overrides to false and forces a local compile.
+    withUWSM = true;
   };
 }
