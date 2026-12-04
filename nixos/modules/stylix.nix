@@ -1,6 +1,7 @@
 { pkgs, ... }:
 {
   stylix = {
+    enableReleaseChecks = false;
     enable = true;
 
     base16Scheme = "${pkgs.base16-schemes}/share/themes/everforest-dark-soft.yaml";
