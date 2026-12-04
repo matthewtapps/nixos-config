@@ -383,6 +383,26 @@
         "url": "ssh://git@github.com/matthewtapps/lsag-quartermaster.git"
       }
     },
+    "luciole": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796347844,
+        "narHash": "sha256-8XlLh+caOQqv2eiuslwEB9oG6UANhKMIl+lpujkqp6U=",
+        "owner": "noctalia-dev",
+        "repo": "luciole",
+        "rev": "1bae9c45518f195dc4c5b66cd2f1ad072260a688",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "repo": "luciole",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1796090349,
@@ -479,6 +499,38 @@
         "type": "github"
       }
     },
+    "noctalia-community-plugins": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796347230,
+        "narHash": "sha256-oF0kdGaqUhd2q4draUFm1BCXARBZWNNba5F6sqTqHio=",
+        "owner": "noctalia-dev",
+        "repo": "community-plugins",
+        "rev": "864aca42e1e38f8b6041f0139455d168049b3ae6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "repo": "community-plugins",
+        "type": "github"
+      }
+    },
+    "noctalia-plugins": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796229279,
+        "narHash": "sha256-5qqK77+n9yBw3kJ1s8Y+1wu2KuWB4NJ3Pk+oO+0uBzg=",
+        "owner": "noctalia-dev",
+        "repo": "official-plugins",
+        "rev": "a95508f19cb0656a18f3da54f89f25cee692300e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "repo": "official-plugins",
+        "type": "github"
+      }
+    },
     "nur": {
       "inputs": {
         "flake-parts": [
@@ -515,8 +567,11 @@
         "herdr": "herdr",
         "home-manager": "home-manager",
         "lsag-quartermaster": "lsag-quartermaster",
+        "luciole": "luciole",
         "nixpkgs": "nixpkgs_4",
         "noctalia": "noctalia",
+        "noctalia-community-plugins": "noctalia-community-plugins",
+        "noctalia-plugins": "noctalia-plugins",
         "rust-overlay": "rust-overlay",
         "sops-nix": "sops-nix",
         "stylix": "stylix",
