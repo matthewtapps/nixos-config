@@ -4,10 +4,6 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
-    # Element Desktop must match the Element Web that chat.countersight.co
-    # serves, or one writes account state the other breaks on. Bump together.
-    nixpkgs-element.url = "github:nixos/nixpkgs/78e9c786dc08cd4f3420c2395cd977206a9b1da2";
-
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
     home-manager.url = "github:nix-community/home-manager";
 
@@ -40,11 +36,6 @@
     deploy-rs.url = "github:serokell/deploy-rs";
 
     noctalia.url = "github:noctalia-dev/noctalia/cachix";
-
-    todone = {
-      url = "github:matthewtapps/todone";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
 
     rust-overlay = {
       url = "github:oxalica/rust-overlay";
@@ -140,18 +131,6 @@
           ];
         }
         {
-          name = "tehol";
-          system = "x86_64-linux";
-          device = "tehol";
-          users = {
-            matt = ./home/users/matt/tehol.nix;
-          };
-          modules = [
-            ./nixos/hosts/tehol.nix
-            inputs.sops-nix.nixosModules.sops
-          ];
-        }
-        {
           name = "baruk";
           system = "x86_64-linux";
           device = "baruk";
@@ -160,18 +139,6 @@
           };
           modules = [
             ./nixos/hosts/baruk.nix
-            inputs.sops-nix.nixosModules.sops
-          ];
-        }
-        {
-          name = "samar";
-          system = "x86_64-linux";
-          device = "samar";
-          users = {
-            matt = ./home/users/matt/samar.nix;
-          };
-          modules = [
-            ./nixos/hosts/samar.nix
             inputs.sops-nix.nixosModules.sops
           ];
         }

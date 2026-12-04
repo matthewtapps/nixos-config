@@ -147,7 +147,7 @@ fleetswitch() {
     cd ~/nixos-config || return
     nixswitch
 
-    local nodes targets=() host err
+    local nodes targets=() host
     nodes=$(nix eval --raw "$HOME/nixos-config#deploy.nodes" \
         --apply 'ns: builtins.concatStringsSep " " (builtins.attrNames ns)') || return
 
@@ -155,17 +155,6 @@ fleetswitch() {
         if ! ssh -o ConnectTimeout=3 -o BatchMode=yes "root@$host" true 2>/dev/null; then
             print -u2 "fleetswitch: skipping $host, unreachable"
             continue
-        fi
-        # Work hosts fetch from the work GitLab at eval time. Any other eval
-        # failure is a real error and stops the run.
-        if ! err=$(GIT_SSH_COMMAND="ssh -o ConnectTimeout=5" command nix eval --raw \
-            "$HOME/nixos-config#deploy.nodes.$host.profiles.system.path.drvPath" 2>&1 >/dev/null); then
-            if [[ $err == *gitlab.countersight.co* ]]; then
-                print -u2 "fleetswitch: skipping $host, needs the work VPN to evaluate"
-                continue
-            fi
-            print -u2 -r -- "$err"
-            return 1
         fi
         targets+=("$HOME/nixos-config#$host")
     done

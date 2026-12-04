@@ -20,12 +20,8 @@
 # cache dirs and rewrites settings.json itself; a symlink into the store would
 # break those writes and then clobber on the next home-manager switch.
 #
-# The slop-cop plugin carries the settings asserted below, the AGSM output style
-# and the review/ticket skills. It sits in a private GitLab, so only a work host
-# manages it; every other host takes the standards and the AGSM style from the
-# copies vendored beside this file. Hence the 2 sources for one standard: a
-# personal host cannot read the plugin, and slop-cop compares its installed copy
-# byte-for-byte against the plugin's, so a work host must install that copy.
+# The slop-cop plugin sits in a private GitLab these hosts cannot read, so the
+# standards and the AGSM style come from the copies vendored beside this file.
 #
 # Enforcement is overwrite-on-switch: Nix is the source of truth, so the managed
 # plugin set and these files are re-asserted on every switch and any in-app drift
@@ -35,7 +31,6 @@
   config,
   pkgs,
   lib,
-  host,
   inputs,
   ...
 }:
@@ -45,13 +40,6 @@ let
   ahvi = import ../../nixos/packages/claude-ahvi.nix { inherit pkgs; };
   claude-code = ahvi.claude-code;
   claude-powerline = pkgs.callPackage ../../nixos/packages/claude-powerline.nix { };
-
-  # Personal harness on work machines: own config dir + personal-server MCP.
-  cclaude = ahvi.mkWrapper {
-    name = "cclaude";
-    apiUrl = personalEndpoints.api;
-    configSubdir = ".claude-alt";
-  };
 
   # Default `claude`: wrap the real binary to load the ahvi feedback MCP server
   # declaratively. Endpoint follows the default profile.
@@ -80,15 +68,8 @@ let
     ];
   };
 
-  # Work machines (samar, tehol, the ones importing common-work.nix) run both
-  # harnesses: `claude` (work account) + `cclaude` (personal account). Every
-  # other machine runs a single personal `claude` harness only.
-  isWorkMachine = builtins.elem host.name [ "samar" "tehol" ];
-
-  # ahvi runs on samar. Work machines reach it over the WireGuard VPN address so
-  # telemetry still flows when the machine travels off the home LAN; personal
-  # machines reach it over the home wifi LAN.
-  ahviHost = if isWorkMachine then "10.88.88.131" else "192.168.0.170";
+  # ahvi runs on samar, reached over the home LAN.
+  ahviHost = "192.168.0.170";
 
   # ahvi exposes two ports per instance: an OTLP/HTTP ingest port (telemetry in)
   # and a query-API port (the should_sample veto + the MCP feedback server). The
@@ -96,7 +77,6 @@ let
   # the MCP elicitation server live on the API port. Port constants + the ahvi
   # MCP wiring live in nixos/packages/claude-ahvi.nix (shared with flake.nix).
   endpoints = ahvi.mkEndpoints ahviHost;
-  workEndpoints = endpoints.work;
   personalEndpoints = endpoints.personal;
 
   # Path to the ahvi binary that backs the statusline + the six hooks (inventory /
@@ -148,16 +128,6 @@ let
     dir:
     "${ahviBin} statusline -- ${claude-powerline}/bin/claude-powerline --config ${dir}/claude-powerline.json";
 
-  # Only a work host forces this fetch, so a personal host needs neither the
-  # GitLab route nor the work SSH identity to evaluate.
-  slopCopRev = "70793b384ebccd56d9502f995b361a90fb8a21ad";
-  slopCop = builtins.fetchGit {
-    url = "git+ssh://git@gitlab.countersight.co/devops/slop-cop.git";
-    ref = "group/88-0.4.0";
-    rev = slopCopRev;
-    # Without it, the fetch is impure and `nix flake check` refuses it.
-    narHash = "sha256-veszipnwQwFhmr5JM7NK8baadECVL8BQskIeYBYlR3Y=";
-  };
 
   # Pinned marketplace repos (full repo content, cloned into plugins/marketplaces).
   # `source` mirrors what `claude plugin marketplace add` records for that source
@@ -198,15 +168,6 @@ let
       source = {
         source = "github";
         repo = "DietrichGebert/ponytail";
-      };
-    };
-  }
-  // lib.optionalAttrs isWorkMachine {
-    slop-cop = {
-      src = slopCop;
-      source = {
-        source = "git";
-        url = "https://gitlab.countersight.co/devops/slop-cop.git";
       };
     };
   };
@@ -332,14 +293,7 @@ let
       sha = "e3ba2aa6f1e6f0bc4d69eb09c9f0d0a93af56156";
       src = "${marketplaces.ponytail.src}";
     }
-  ]
-  ++ lib.optional isWorkMachine {
-    mp = "slop-cop";
-    plugin = "slop-cop";
-    version = "0.4.0";
-    sha = slopCopRev;
-    src = "${slopCop}";
-  };
+  ];
 
   knownMarketplaces = lib.mapAttrs (name: m: {
     inherit (m) source;
@@ -391,10 +345,9 @@ let
       # slop-cop's 5 blanket settings, alongside
       # CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC in mkEnv. Dropping any of them
       # makes a bare `slop-cop` report drift and exit non-zero.
-      # Claude Code namespaces a plugin output style as <plugin>:<name>, so a work
-      # host names the plugin's copy. Elsewhere "AGSM" is the `name:` field of
-      # ./claude-agsm-style.md, installed below as output-styles/agsm.md.
-      outputStyle = if isWorkMachine then "slop-cop:AGSM" else "AGSM";
+      # "AGSM" is the `name:` field of ./claude-agsm-style.md, installed below
+      # as output-styles/agsm.md.
+      outputStyle = "AGSM";
       disableArtifact = true;
       includeCoAuthoredBy = false;
       permissions = {
@@ -438,37 +391,17 @@ let
       skipAutoPermissionPrompt = true;
     };
 
-  # Default ~/.claude (plain `claude`):
-  #   - work machines    -> WORK account     -> work server (otlp 8421 / api 8420)
-  #   - personal machines -> PERSONAL account -> personal server (otlp 8431 / api 8430)
-  defaultEndpoints = if isWorkMachine then workEndpoints else personalEndpoints;
+  defaultEndpoints = personalEndpoints;
   defaultSettingsJson = pkgs.writeText "claude-settings.json" (
     builtins.toJSON (mkSettings {
       endpoints = defaultEndpoints;
       dir = "${home}/.claude";
     })
   );
-  # Work machines only: ~/.claude-alt (via the cclaude wrapper) holds the PERSONAL
-  # account login -> personal server (otlp 8431 / api 8430).
-  altSettingsJson = pkgs.writeText "claude-settings-alt.json" (
-    builtins.toJSON (mkSettings {
-      endpoints = personalEndpoints;
-      dir = "${home}/.claude-alt";
-    })
-  );
-  # A work host installs the plugin's own copies, because slop-cop reports drift
-  # when the installed standard differs from the one the plugin ships.
-  standards =
-    if isWorkMachine then
-      {
-        slop = "${slopCop}/standards/slop-rules.md";
-        comment = "${slopCop}/standards/comment-rules.md";
-      }
-    else
-      {
-        slop = ./claude-slop-rules.md;
-        comment = ./claude-comment-rules.md;
-      };
+  standards = {
+    slop = ./claude-slop-rules.md;
+    comment = ./claude-comment-rules.md;
+  };
 
   installedPluginsJson = pkgs.writeText "installed_plugins.json" (builtins.toJSON installedPlugins);
   knownMarketplacesJson = pkgs.writeText "known_marketplaces.json" (builtins.toJSON knownMarketplaces);
@@ -499,9 +432,7 @@ in
     claudeWrapped # `claude` wrapper (adds --mcp-config); pulls in claude-code
     claude-powerline
     pkgs.ast-grep # the ast-grep skill invokes this by bare name
-  ]
-  # cclaude (the personal work-machine harness) only exists on work machines.
-  ++ lib.optional isWorkMachine cclaude;
+  ];
 
   home.activation.claudeCode = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     root="${home}/.claude"
@@ -528,37 +459,10 @@ in
     $DRY_RUN_CMD ${install} -m644 ${./claude-powerline.json} "$root/claude-powerline.json"
     $DRY_RUN_CMD ${install} -m644 ${./claude-user-memory.md} "$root/CLAUDE.md"
     # slop-cop blanket assets; dropping either makes a bare `slop-cop` report
-    # drift. Both are imported by absolute ~/.claude path, so this one copy also
-    # serves ~/.claude-alt.
+    # drift.
     $DRY_RUN_CMD ${install} -Dm644 ${standards.slop} "$root/standards/slop-rules.md"
     $DRY_RUN_CMD ${install} -Dm644 ${standards.comment} "$root/standards/comment-rules.md"
     $DRY_RUN_CMD ${install} -Dm755 ${herdrClaudeHook} "$root/hooks/herdr-agent-state.sh"
-    ${
-      if isWorkMachine then
-        ''
-          # The plugin carries the style a work host names, and slop-cop reports a
-          # copy here as a leftover of the version that installed one.
-          $DRY_RUN_CMD rm -f $VERBOSE_ARG "$root/output-styles/agsm.md"''
-      else
-        ''$DRY_RUN_CMD ${install} -Dm644 ${./claude-agsm-style.md} "$root/output-styles/agsm.md"''
-    }
-    ${lib.optionalString isWorkMachine ''
-
-      # Work machines only: second ~/.claude-alt profile (personal account via the
-      # cclaude wrapper). Own settings + powerline; plugins symlinked to the shared
-      # tree (installPaths in installed_plugins.json are absolute).
-      alt="${home}/.claude-alt"
-      $DRY_RUN_CMD mkdir -p $VERBOSE_ARG "$alt"
-      $DRY_RUN_CMD rm -rf "$alt/plugins"
-      $DRY_RUN_CMD ln -sfn "$root/plugins" "$alt/plugins"
-      # Share the skills dir with the personal profile too.
-      $DRY_RUN_CMD rm -rf "$alt/skills"
-      $DRY_RUN_CMD ln -sfn "$root/skills" "$alt/skills"
-      $DRY_RUN_CMD ${install} -m644 ${altSettingsJson} "$alt/settings.json"
-      $DRY_RUN_CMD ${install} -m644 ${./claude-powerline.json} "$alt/claude-powerline.json"
-      $DRY_RUN_CMD ${install} -m644 ${./claude-user-memory.md} "$alt/CLAUDE.md"
-      $DRY_RUN_CMD rm -f $VERBOSE_ARG "$alt/output-styles/agsm.md"
-      $DRY_RUN_CMD ${install} -Dm755 ${herdrClaudeHook} "$alt/hooks/herdr-agent-state.sh"
-    ''}
+    $DRY_RUN_CMD ${install} -Dm644 ${./claude-agsm-style.md} "$root/output-styles/agsm.md"
   '';
 }

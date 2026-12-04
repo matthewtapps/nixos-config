@@ -399,22 +399,6 @@
         "type": "github"
       }
     },
-    "nixpkgs-element": {
-      "locked": {
-        "lastModified": 1790750587,
-        "narHash": "sha256-VfjaoJ1Uyb7JZTrBgE5Jf2nhjtQPmD9KOd19HJwmZwM=",
-        "owner": "nixos",
-        "repo": "nixpkgs",
-        "rev": "78e9c786dc08cd4f3420c2395cd977206a9b1da2",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nixos",
-        "repo": "nixpkgs",
-        "rev": "78e9c786dc08cd4f3420c2395cd977206a9b1da2",
-        "type": "github"
-      }
-    },
     "nixpkgs_2": {
       "locked": {
         "lastModified": 1780511130,
@@ -532,12 +516,10 @@
         "home-manager": "home-manager",
         "lsag-quartermaster": "lsag-quartermaster",
         "nixpkgs": "nixpkgs_4",
-        "nixpkgs-element": "nixpkgs-element",
         "noctalia": "noctalia",
         "rust-overlay": "rust-overlay",
         "sops-nix": "sops-nix",
         "stylix": "stylix",
-        "todone": "todone",
         "zen-browser": "zen-browser"
       }
     },
@@ -736,26 +718,6 @@
       "original": {
         "owner": "tinted-theming",
         "repo": "base16-zed",
-        "type": "github"
-      }
-    },
-    "todone": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1793841136,
-        "narHash": "sha256-2/0M0xdyczOb+XUJRCCInZaPrWdCHHJ9lhPBQRqHBA0=",
-        "owner": "matthewtapps",
-        "repo": "todone",
-        "rev": "7940fd44ece19c605fef60a179b6adbd95c6d734",
-        "type": "github"
-      },
-      "original": {
-        "owner": "matthewtapps",
-        "repo": "todone",
         "type": "github"
       }
     },

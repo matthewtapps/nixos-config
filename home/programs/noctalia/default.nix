@@ -8,7 +8,6 @@
 let
   laptops = [
     "mappo"
-    "tehol"
   ];
   profile = if builtins.elem device laptops then "laptop" else "desktop";
 
