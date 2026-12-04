@@ -52,7 +52,6 @@
       zen-browser.profileNames = [ "Personal" ];
       qt.enable = true;
       spotify-player.enable = true;
-      xfce.enable = true;
       btop.enable = true;
       noctalia.enable = false;
     };
