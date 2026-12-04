@@ -10,6 +10,9 @@
     withNodeJs = true;
     withRuby = false;
     withPython3 = false;
+    # The generated init.lua (lua paths, stylix colours) would otherwise fight
+    # the init.lua symlinked from ./nvim below; the wrapper loads it instead.
+    sideloadInitLua = true;
 
     plugins = [
       (pkgs.vimPlugins.nvim-treesitter.withPlugins (
