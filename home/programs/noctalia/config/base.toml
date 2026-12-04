@@ -272,7 +272,22 @@ enabled = true
 blurred_desktop = false
 
 [lockscreen_widgets]
-enabled = false
+enabled = true
+
+# The shared AOC monitor; it is simply inactive on hosts where it is absent.
+[lockscreen_widgets.widget.clock-aoc]
+type = "clock"
+output = "137P6HA011487"
+cx = 1280.0
+cy = 240.0
+
+[lockscreen_widgets.widget.clock-aoc.settings]
+format = "{:%H:%M\n%A %d %B}"
+center_text = true
+background = false
+
+[shell.greeter_sync]
+auto_sync = true
 
 # ------------------------------------------------------------- wallpaper ----
 

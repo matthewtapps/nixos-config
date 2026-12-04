@@ -1,2 +1,14 @@
 # kruppe-specific noctalia settings. Everything else comes from 00-base.toml and
 # the desktop profile.
+
+# Samsung TV: 2560x1440 at scale 2.
+[lockscreen_widgets.widget.clock-main]
+type = "clock"
+output = "0x01000E00"
+cx = 640.0
+cy = 120.0
+
+[lockscreen_widgets.widget.clock-main.settings]
+format = "{:%H:%M\n%A %d %B}"
+center_text = true
+background = false

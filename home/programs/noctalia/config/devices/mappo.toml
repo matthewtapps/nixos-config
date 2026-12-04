@@ -1,2 +1,14 @@
 # mappo-specific noctalia settings. Everything else comes from 00-base.toml and
 # the laptop profile.
+
+# Internal panel: 3840x2400 at scale 2.
+[lockscreen_widgets.widget.clock-internal]
+type = "clock"
+output = "Lenovo Group Limited 0x4146"
+cx = 960.0
+cy = 200.0
+
+[lockscreen_widgets.widget.clock-internal.settings]
+format = "{:%H:%M\n%A %d %B}"
+center_text = true
+background = false
