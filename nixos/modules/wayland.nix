@@ -1,26 +1,15 @@
 { pkgs, ... }:
 {
-  services = {
-    greetd = {
-      enable = true;
-      settings = rec {
-        initial_session = {
-          command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --asterisks --cmd start-hyprland";
-          user = "matt";
-        };
-        default_session = initial_session;
-        Type = "idle";
-        StandardInput = "tty";
-        StandardOutput = "tty";
-        StandardError = "journal";
-        TTYReset = true;
-        TTYVHangup = true;
-        TTYVTDisallocate = true;
-        After = [
-          "docker.service"
-          "bluetooth.service"
-        ];
-      };
+  services.greetd.enable = true;
+
+  services.displayManager.noctalia-greeter = {
+    enable = true;
+    # Lets Noctalia push its theme and wallpaper to the greeter without a
+    # polkit password prompt on every change.
+    passwordlessSyncUsers = [ "matt" ];
+    settings = {
+      session.default = "Hyprland (uwsm-managed)";
+      user.default = "matt";
     };
   };
 
