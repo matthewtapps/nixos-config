@@ -89,7 +89,7 @@ shadow = false
 reserve_space = true
 scale = 1.3
 
-start = ["control-center", "workspaces", "processes", "audio-vis"]
+start = ["control-center", "workspaces", "cpu", "cpu-temp", "ram", "audio-vis"]
 center = ["clock", "privacy"]
 
 [widget.control-center]
@@ -108,8 +108,26 @@ occupied_color = "secondary"
 empty_color = "secondary"
 pill_scale = 0.85
 
-[widget.processes]
-type = "tordex/processes:widget"
+[widget.cpu]
+type = "sysmon"
+stat = "cpu_usage"
+
+[widget.cpu.actions]
+left = "panel-toggle tordex/processes:panel"
+
+[widget.cpu-temp]
+type = "sysmon"
+stat = "cpu_temp"
+
+[widget.cpu-temp.actions]
+left = "panel-toggle tordex/processes:panel"
+
+[widget.ram]
+type = "sysmon"
+stat = "ram_used"
+
+[widget.ram.actions]
+left = "panel-toggle tordex/processes:panel"
 
 [widget.recorder]
 type = "noctalia/screen_recorder:recorder"

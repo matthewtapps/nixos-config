@@ -6,8 +6,9 @@
     enable = true;
     passwordlessSyncUsers = [ "matt" ];
     settings = {
-      session.default = "Hyprland (uwsm-managed)";
+      session.default = "Hyprland";
       user.default = "matt";
+      appearance.scheme = "Synced";
     };
   };
 

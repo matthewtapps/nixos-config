@@ -130,6 +130,13 @@ hl.window_rule({
     move = { "monitor_w-window_w-40", 75 },
 })
 
+for _, ns in ipairs({ "noctalia-screenshot-region", "noctalia-annotate", "noctalia-color-picker" }) do
+    hl.layer_rule({
+        match = { namespace = "^" .. ns .. "$" },
+        no_anim = true,
+    })
+end
+
 hl.window_rule({
     match = { class = "dev.noctalia.luciole" },
     float = true,
