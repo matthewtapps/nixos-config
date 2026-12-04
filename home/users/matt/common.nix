@@ -75,16 +75,6 @@
         IdentityFile = "~/.ssh/id_ed25519";
         IdentitiesOnly = true;
       };
-      "tehol" = {
-        User = "matt";
-        IdentityFile = "~/.ssh/id_ed25519";
-        IdentitiesOnly = true;
-      };
-      "samar" = {
-        User = "matt";
-        IdentityFile = "~/.ssh/id_ed25519";
-        IdentitiesOnly = true;
-      };
       "baruk" = {
         User = "matt";
         IdentityFile = "~/.ssh/id_ed25519";
