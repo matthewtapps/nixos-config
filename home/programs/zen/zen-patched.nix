@@ -15,6 +15,8 @@ inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.beta-unwrapped.ov
         '        if (target.hasAttribute("zen-has-hover")) {
               this.clearFlashTimeout("has-hover" + target.id);
               return;'
+    substituteInPlace "$work/chrome/browser/content/browser/navigator-toolbox.js" \
+      --replace-fail 'case "zen-tabs-wrapper":' 'case "zen-tabs-wrapper-middle-click-disabled":'
     chmod -R u+w "$(dirname "$omni")"
     rm "$omni"
     (cd "$work" && zip -qr0XD "$omni" .)
